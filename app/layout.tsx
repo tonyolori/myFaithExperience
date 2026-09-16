@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Karla, Gelasio } from "next/font/google";
+import GuestInit from "@/components/GuestInit";
 import "./globals.css";
 
 const karla = Karla({
@@ -35,7 +36,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${karla.variable} ${gelasio.variable}`}>
-      <body>{children}</body>
+      <body>
+        <GuestInit />
+        {children}
+      </body>
     </html>
   );
 }
