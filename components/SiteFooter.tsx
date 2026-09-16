@@ -3,7 +3,7 @@ import { IconLeaf } from "@tabler/icons-react";
 
 export default function SiteFooter() {
   return (
-    <footer className="flex flex-wrap items-center gap-7 hairline border-t border-parchment bg-white px-page py-9">
+    <footer className="flex flex-wrap items-center gap-7 hairline-t border-parchment bg-white px-page py-9">
       <span className="flex items-center gap-2 font-serif text-xl text-walnut">
         <IconLeaf size={17} className="text-sage-ink" aria-hidden />
         Rooted

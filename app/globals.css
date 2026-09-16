@@ -35,6 +35,17 @@
 
 @utility hairline {
   border-width: 0.5px;
+  border-style: solid;
+}
+
+@utility hairline-t {
+  border-top-width: 0.5px;
+  border-top-style: solid;
+}
+
+@utility hairline-b {
+  border-bottom-width: 0.5px;
+  border-bottom-style: solid;
 }
 
 @utility px-page {

@@ -22,7 +22,7 @@ export default function SiteNav({
   actions?: React.ReactNode;
 }) {
   return (
-    <nav className="flex flex-wrap items-center gap-8 px-page py-5 hairline border-b border-parchment">
+    <nav className="flex flex-wrap items-center gap-8 px-page py-5 hairline-b border-parchment">
       <Link
         href="/"
         className="flex items-center gap-2 font-serif text-[23px] tracking-tight text-walnut"
