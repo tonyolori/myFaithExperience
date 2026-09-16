@@ -1,0 +1,387 @@
+{
+  "version": 1,
+  "areas": [
+    { "id": "bible", "ribbon": "Bible", "label": "Bible understanding" },
+    { "id": "prayer", "ribbon": "Prayer", "label": "Prayer life" },
+    { "id": "salvation", "ribbon": "Salvation", "label": "Salvation clarity" },
+    { "id": "discipline", "ribbon": "Discipline", "label": "Spiritual discipline" },
+    { "id": "faith", "ribbon": "Faith", "label": "Faith & doubt" }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "area": "bible",
+      "type": "scale",
+      "role": "scored",
+      "text": "How comfortable are you with understanding what a Bible passage is actually saying?",
+      "options": [
+        { "label": "I often struggle to understand it" },
+        { "label": "I understand simple passages but struggle with difficult ones" },
+        { "label": "I can usually understand the main message" },
+        { "label": "I can understand the main message and its context" },
+        { "label": "I can usually explain the meaning and context to someone else" }
+      ]
+    },
+    {
+      "id": "q2",
+      "area": "bible",
+      "type": "scale",
+      "role": "scored",
+      "text": "When you read the Bible, what do you usually do?",
+      "options": [
+        { "label": "I mostly read without thinking about the meaning" },
+        { "label": "I read and try to understand what it means to me" },
+        { "label": "I try to understand what the passage meant in its context" },
+        { "label": "I study the context, meaning, and how it applies to my life" },
+        { "label": "I regularly study Scripture in depth using additional resources" }
+      ]
+    },
+    {
+      "id": "q3",
+      "area": "bible",
+      "type": "statement",
+      "role": "scored",
+      "text": "Which statement best describes how the Bible should be understood?",
+      "options": [
+        { "label": "Every verse should always be interpreted completely on its own", "value": 50 },
+        { "label": "The meaning of a verse can depend on its context and the overall message of Scripture", "value": 100 },
+        { "label": "The meaning is mainly determined by how the reader personally feels about it", "value": 0 },
+        { "label": "Any interpretation is valid if it helps someone spiritually", "value": 0 }
+      ]
+    },
+    {
+      "id": "q4",
+      "area": "bible",
+      "type": "scale",
+      "role": "scored",
+      "text": "How often do you study a passage beyond simply reading it?",
+      "options": [
+        { "label": "Almost never" },
+        { "label": "Rarely" },
+        { "label": "Sometimes" },
+        { "label": "Often" },
+        { "label": "Very often" }
+      ]
+    },
+    {
+      "id": "q5",
+      "area": "bible",
+      "type": "multi",
+      "role": "tags",
+      "text": "What is your biggest difficulty with the Bible?",
+      "caption": "Select all that apply.",
+      "options": [
+        { "label": "Understanding what I'm reading", "tag": "bible:understanding" },
+        { "label": "Knowing where to start", "tag": "bible:where-to-start" },
+        { "label": "Understanding difficult passages", "tag": "bible:difficult-passages" },
+        { "label": "Applying what I read", "tag": "bible:applying" },
+        { "label": "Staying consistent", "tag": "bible:consistency" },
+        { "label": "Knowing whether my interpretation is correct", "tag": "bible:interpretation" },
+        { "label": "I don't currently struggle with this" }
+      ]
+    },
+    {
+      "id": "q6",
+      "area": "prayer",
+      "type": "scale",
+      "role": "scored",
+      "text": "How would you describe your prayer life?",
+      "options": [
+        { "label": "I rarely pray" },
+        { "label": "I pray occasionally" },
+        { "label": "I pray regularly" },
+        { "label": "I pray consistently and intentionally" },
+        { "label": "Prayer is a major part of my daily life" }
+      ]
+    },
+    {
+      "id": "q7",
+      "area": "prayer",
+      "type": "multi",
+      "role": "breadth",
+      "text": "When you pray, what do you usually talk to God about?",
+      "caption": "Select all that apply.",
+      "options": [
+        { "label": "Asking for things", "kind": "positive" },
+        { "label": "Thanking God", "kind": "positive" },
+        { "label": "Confessing sin", "kind": "positive" },
+        { "label": "Worship", "kind": "positive" },
+        { "label": "Other people's needs", "kind": "positive" },
+        { "label": "My struggles and emotions", "kind": "positive" },
+        { "label": "Guidance", "kind": "positive" },
+        { "label": "Simply spending time with God", "kind": "positive" },
+        { "label": "I don't really know what to pray about", "kind": "negative", "tag": "prayer:what-to-pray" }
+      ]
+    },
+    {
+      "id": "q8",
+      "area": "prayer",
+      "type": "statement",
+      "role": "scored",
+      "text": "Which statement comes closest to your understanding of prayer?",
+      "options": [
+        { "label": "Prayer is mainly asking God to give me what I want", "value": 50 },
+        { "label": "Prayer is communicating with God and includes things such as worship, thanksgiving, confession, requests, and seeking His will", "value": 100 },
+        { "label": "Prayer is mainly something Christians do when they have a problem", "value": 50 },
+        { "label": "Prayer is mainly repeating specific words or formulas", "value": 0 }
+      ]
+    },
+    {
+      "id": "q9",
+      "area": "prayer",
+      "type": "multi",
+      "role": "tags",
+      "text": "What usually makes prayer difficult for you?",
+      "caption": "Select all that apply.",
+      "options": [
+        { "label": "I don't know what to say", "tag": "prayer:what-to-say" },
+        { "label": "I struggle to stay consistent", "tag": "prayer:consistency" },
+        { "label": "I don't feel like God is listening", "tag": "prayer:not-heard" },
+        { "label": "I get distracted", "tag": "prayer:distraction" },
+        { "label": "I don't know whether I'm praying correctly", "tag": "prayer:correctness" },
+        { "label": "I struggle to make time for it", "tag": "prayer:time" },
+        { "label": "I don't really struggle with prayer" }
+      ]
+    },
+    {
+      "id": "q10",
+      "area": "prayer",
+      "type": "scale",
+      "role": "scored",
+      "text": "When you don't see an answer to a prayer, what do you usually do?",
+      "options": [
+        { "label": "I become discouraged and stop praying" },
+        { "label": "I wonder whether God heard me" },
+        { "label": "I continue praying, although I struggle with doubt" },
+        { "label": "I continue praying and try to understand God's will" },
+        { "label": "I continue praying while trusting God even when I don't understand the outcome" }
+      ]
+    },
+    {
+      "id": "q11",
+      "area": "salvation",
+      "type": "statement",
+      "role": "scored",
+      "text": "Which statement best describes salvation?",
+      "options": [
+        { "label": "Becoming a better person so God will accept you", "value": 0 },
+        { "label": "Receiving God's forgiveness and reconciliation through faith in Jesus Christ", "value": 100 },
+        { "label": "Following enough Christian rules to earn eternal life", "value": 0 },
+        { "label": "Being a good person and avoiding serious sins", "value": 0 }
+      ]
+    },
+    {
+      "id": "q12",
+      "area": "salvation",
+      "type": "statement",
+      "role": "scored",
+      "text": "Why did Jesus die on the cross?",
+      "options": [
+        { "label": "Mainly to demonstrate how much God loves humanity", "value": 50 },
+        { "label": "To provide salvation from sin and reconcile people to God", "value": 100 },
+        { "label": "To give Christians an example of suffering", "value": 25 },
+        { "label": "To show that evil can never win", "value": 25 }
+      ]
+    },
+    {
+      "id": "q13",
+      "area": "salvation",
+      "type": "scale",
+      "role": "scored",
+      "text": "How confident are you that you understand what it means to be “saved”?",
+      "options": [
+        { "label": "Not confident" },
+        { "label": "Slightly confident" },
+        { "label": "Moderately confident" },
+        { "label": "Very confident" },
+        { "label": "Extremely confident" }
+      ]
+    },
+    {
+      "id": "q14",
+      "area": "salvation",
+      "type": "statement",
+      "role": "scored",
+      "text": "Which statement best describes the relationship between good works and salvation?",
+      "options": [
+        { "label": "Good works earn salvation", "value": 0 },
+        { "label": "Good works are unnecessary for a Christian", "value": 25 },
+        { "label": "Good works are a response to God's grace and are part of Christian living", "value": 100 },
+        { "label": "Good works determine whether someone is good enough for God", "value": 0 }
+      ]
+    },
+    {
+      "id": "q15",
+      "area": "salvation",
+      "type": "scale",
+      "role": "scored",
+      "text": "If someone asked you, “How can I become a Christian?”, how confident are you that you could explain it using Scripture?",
+      "options": [
+        { "label": "I wouldn't know how to explain it" },
+        { "label": "I could give a basic explanation" },
+        { "label": "I could explain the main ideas" },
+        { "label": "I could explain it clearly using Scripture" },
+        { "label": "I could confidently explain it and answer basic follow-up questions" }
+      ]
+    },
+    {
+      "id": "q16",
+      "area": "discipline",
+      "type": "scale",
+      "role": "scored",
+      "text": "How consistently do you spend intentional time with God?",
+      "options": [
+        { "label": "Almost never" },
+        { "label": "Occasionally" },
+        { "label": "A few times a week" },
+        { "label": "Most days" },
+        { "label": "Every day" }
+      ]
+    },
+    {
+      "id": "q17",
+      "area": "discipline",
+      "type": "multi",
+      "role": "breadth",
+      "text": "Which spiritual practices are currently part of your life?",
+      "caption": "Select all that apply.",
+      "options": [
+        { "label": "Bible reading", "kind": "positive" },
+        { "label": "Prayer", "kind": "positive" },
+        { "label": "Worship", "kind": "positive" },
+        { "label": "Fasting", "kind": "positive" },
+        { "label": "Scripture memorization", "kind": "positive" },
+        { "label": "Fellowship with other Christians", "kind": "positive" },
+        { "label": "Serving", "kind": "positive" },
+        { "label": "Giving", "kind": "positive" },
+        { "label": "Evangelism", "kind": "positive" },
+        { "label": "Personal reflection", "kind": "positive" },
+        { "label": "None consistently", "kind": "negative", "tag": "discipline:none-consistent" }
+      ]
+    },
+    {
+      "id": "q18",
+      "area": "discipline",
+      "type": "multi",
+      "role": "tags",
+      "text": "What usually prevents you from maintaining spiritual habits?",
+      "caption": "Select all that apply.",
+      "options": [
+        { "label": "Lack of time", "tag": "discipline:time" },
+        { "label": "Lack of motivation", "tag": "discipline:motivation" },
+        { "label": "Distractions", "tag": "discipline:distraction" },
+        { "label": "I don't know where to start", "tag": "discipline:where-to-start" },
+        { "label": "I struggle with consistency", "tag": "discipline:consistency" },
+        { "label": "I don't see immediate results", "tag": "discipline:results" },
+        { "label": "I don't have accountability", "tag": "discipline:accountability" },
+        { "label": "Nothing significant prevents me" }
+      ]
+    },
+    {
+      "id": "q19",
+      "area": "discipline",
+      "type": "scale",
+      "role": "scored",
+      "text": "When you miss several days of your spiritual routine, what usually happens?",
+      "options": [
+        { "label": "I usually abandon it" },
+        { "label": "I feel guilty and struggle to restart" },
+        { "label": "I eventually return to it" },
+        { "label": "I restart and try to understand what caused me to stop" },
+        { "label": "I have systems that help me maintain consistency" }
+      ]
+    },
+    {
+      "id": "q20",
+      "area": "discipline",
+      "type": "scale",
+      "role": "scored",
+      "text": "How intentional are you about applying what you learn from Scripture to your everyday life?",
+      "options": [
+        { "label": "Not intentional" },
+        { "label": "Slightly intentional" },
+        { "label": "Somewhat intentional" },
+        { "label": "Very intentional" },
+        { "label": "Extremely intentional" }
+      ]
+    },
+    {
+      "id": "q21",
+      "area": "faith",
+      "type": "scale",
+      "role": "context",
+      "text": "How often do you experience doubts about your Christian faith?",
+      "options": [
+        { "label": "Never" },
+        { "label": "Rarely" },
+        { "label": "Sometimes" },
+        { "label": "Often" },
+        { "label": "Very often" }
+      ]
+    },
+    {
+      "id": "q22",
+      "area": "faith",
+      "type": "multi",
+      "role": "tags",
+      "text": "What areas do you have questions or doubts about?",
+      "caption": "Select all that apply.",
+      "options": [
+        { "label": "God's existence", "tag": "doubt:gods-existence" },
+        { "label": "Whether the Bible is trustworthy", "tag": "doubt:bible-trustworthy" },
+        { "label": "Jesus and the resurrection", "tag": "doubt:resurrection" },
+        { "label": "Why God allows suffering", "tag": "doubt:suffering" },
+        { "label": "Whether God hears prayer", "tag": "doubt:prayer-heard" },
+        { "label": "My salvation", "tag": "doubt:my-salvation" },
+        { "label": "Why God doesn't answer certain prayers", "tag": "doubt:unanswered-prayer" },
+        { "label": "Christianity compared with other religions", "tag": "doubt:other-religions" },
+        { "label": "My personal relationship with God", "tag": "doubt:relationship" },
+        { "label": "None of these" }
+      ]
+    },
+    {
+      "id": "q23",
+      "area": "faith",
+      "type": "multi",
+      "role": "breadth",
+      "text": "When you have a difficult question about Christianity, what do you usually do?",
+      "caption": "Select all that apply.",
+      "options": [
+        { "label": "Avoid the question", "kind": "negative", "tag": "doubt:avoid" },
+        { "label": "Ask another Christian", "kind": "positive" },
+        { "label": "Search online", "kind": "positive" },
+        { "label": "Read the Bible", "kind": "positive" },
+        { "label": "Study different perspectives", "kind": "positive" },
+        { "label": "Pray about it", "kind": "positive" },
+        { "label": "I usually don't know where to look", "kind": "negative", "tag": "doubt:where-to-look" }
+      ]
+    },
+    {
+      "id": "q24",
+      "area": "faith",
+      "type": "scale",
+      "role": "scored",
+      "text": "How comfortable are you asking difficult questions about Christianity?",
+      "options": [
+        { "label": "Very uncomfortable" },
+        { "label": "Somewhat uncomfortable" },
+        { "label": "Neutral" },
+        { "label": "Comfortable" },
+        { "label": "Very comfortable" }
+      ]
+    },
+    {
+      "id": "q25",
+      "area": "faith",
+      "type": "statement",
+      "role": "scored",
+      "text": "Which statement best describes your approach to doubt?",
+      "options": [
+        { "label": "Doubt means I probably don't have real faith", "value": 0 },
+        { "label": "I try to ignore difficult questions", "value": 25 },
+        { "label": "I believe difficult questions can be explored while continuing to seek God", "value": 75 },
+        { "label": "I regularly investigate difficult questions through Scripture, study, prayer, and discussion", "value": 100 }
+      ]
+    }
+  ]
+}

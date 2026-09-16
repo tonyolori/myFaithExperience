@@ -1,0 +1,34 @@
+[
+  {
+    "slug": "how-to-read-the-bible-for-all-its-worth",
+    "title": "How to read the Bible for all its worth",
+    "author": "Fee & Stuart",
+    "area": "bible",
+    "reason": "Based on where your Bible reading is now",
+    "accent": "amber"
+  },
+  {
+    "slug": "a-praying-life",
+    "title": "A praying life",
+    "author": "Paul Miller",
+    "area": "prayer",
+    "reason": "For prayer that fits an ordinary week",
+    "accent": "sage"
+  },
+  {
+    "slug": "celebration-of-discipline",
+    "title": "Celebration of discipline",
+    "author": "Richard Foster",
+    "area": "discipline",
+    "reason": "Gentle habits to begin with",
+    "accent": "sand"
+  },
+  {
+    "slug": "the-reason-for-god",
+    "title": "The reason for God",
+    "author": "Timothy Keller",
+    "area": "faith",
+    "reason": "For the questions you noted around doubt",
+    "accent": "lavender"
+  }
+]

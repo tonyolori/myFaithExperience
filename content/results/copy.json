@@ -1,0 +1,95 @@
+{
+  "_note": "DRAFT COPY — the bible and discipline focus lines and every level name come from the design mockups; everything else here is placeholder wording awaiting the owner's own words. Edit freely; no code changes needed.",
+  "focus": {
+    "bible": {
+      "icon": "book-2",
+      "accent": "sand",
+      "body": "Try starting with a daily reading plan. We have resources to help.",
+      "cta": "See reading plans",
+      "byTag": {
+        "bible:where-to-start": "Not knowing where to start is the most common place to be. A simple daily reading plan takes that decision off your plate.",
+        "bible:difficult-passages": "Difficult passages are easier with context. A reading plan that pairs passages with short notes can help.",
+        "bible:consistency": "Consistency grows from small plans, not big resolutions. Try a short daily reading plan."
+      }
+    },
+    "prayer": {
+      "icon": "heart",
+      "accent": "sage",
+      "body": "Prayer grows by praying, not by getting it right. Start smaller than feels impressive.",
+      "cta": "See saved prayers",
+      "byTag": {
+        "prayer:what-to-say": "You don't need the right words. Borrowed prayers are a real place to start — try one of ours.",
+        "prayer:distraction": "Distraction isn't failure. Shorter, anchored prayers — same time, same place — help attention settle.",
+        "prayer:time": "A two-minute prayer you actually pray beats a long one you postpone."
+      }
+    },
+    "salvation": {
+      "icon": "cross",
+      "accent": "amber",
+      "body": "Clarity here changes everything else. It's worth slowing down on the foundations.",
+      "cta": "Explore the basics"
+    },
+    "discipline": {
+      "icon": "clock",
+      "accent": "amber",
+      "body": "Small consistent habits matter more than intensity. See our suggestions.",
+      "cta": "See suggestions",
+      "byTag": {
+        "discipline:time": "Lack of time usually means the habit is sized wrong. Shrink it until it fits the week you actually have.",
+        "discipline:where-to-start": "Start with one practice, not five. One quiet reading a day is a real spiritual discipline.",
+        "discipline:accountability": "Habits hold better when someone knows about them. Consider sharing one practice with a friend."
+      }
+    },
+    "faith": {
+      "icon": "message-circle-question",
+      "accent": "lavender",
+      "body": "Questions are part of a living faith, not a threat to it. They can be explored while continuing to seek God.",
+      "cta": "Ask a question",
+      "byTag": {
+        "doubt:suffering": "Why God allows suffering is one of the oldest questions of faith. It deserves honest exploration, not a quick answer.",
+        "doubt:avoid": "Avoided questions don't disappear — they wait. Bringing one into the open is a faithful first step.",
+        "doubt:where-to-look": "Not knowing where to look is normal. Scripture, trusted voices and honest prayer are all fair starting points."
+      }
+    }
+  },
+  "doubtNotes": [
+    "You said you rarely wrestle with doubt — these results reflect a settled season.",
+    "You said doubt is rare for you right now. That can change, and that's okay.",
+    "You said you sometimes experience doubt. That's a normal part of a living faith.",
+    "You said doubt visits often. Frequent questions aren't a verdict on your faith — they're an invitation to explore.",
+    "You said doubt is a frequent companion right now. That takes honesty — and it doesn't disqualify you from any of this."
+  ],
+  "tagTopics": {
+    "doubt:suffering": ["grief", "doubt"],
+    "doubt:gods-existence": ["doubt"],
+    "doubt:bible-trustworthy": ["doubt"],
+    "doubt:resurrection": ["doubt"],
+    "doubt:prayer-heard": ["doubt"],
+    "doubt:my-salvation": ["doubt"],
+    "doubt:unanswered-prayer": ["doubt"],
+    "doubt:other-religions": ["doubt"],
+    "doubt:relationship": ["feeling-distant-from-god", "doubt"],
+    "doubt:avoid": ["doubt"],
+    "doubt:where-to-look": ["doubt"],
+    "prayer:not-heard": ["doubt", "feeling-distant-from-god"],
+    "prayer:what-to-say": ["purpose"],
+    "prayer:what-to-pray": ["purpose"],
+    "prayer:distraction": ["anxiety"],
+    "prayer:consistency": ["purpose"],
+    "prayer:correctness": ["doubt"],
+    "prayer:time": ["anxiety"],
+    "bible:where-to-start": ["purpose"],
+    "bible:understanding": ["purpose"],
+    "bible:consistency": ["purpose"],
+    "discipline:motivation": ["purpose"],
+    "discipline:consistency": ["purpose"],
+    "discipline:none-consistent": ["purpose"]
+  },
+  "areaTopics": {
+    "bible": ["purpose"],
+    "prayer": ["anxiety", "feeling-distant-from-god"],
+    "salvation": ["doubt", "forgiveness"],
+    "discipline": ["purpose"],
+    "faith": ["doubt", "grief"]
+  }
+}
