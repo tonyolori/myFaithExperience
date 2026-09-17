@@ -51,6 +51,8 @@ jobs:
 
       - run: npm run lint
       - run: npm run typecheck
+      - name: "Refuse to publish anything nobody has read (reviewed: false)"
+        run: npm run check:content
       - name: Unit and component tests
         run: npm test
       - name: Integration tests (RLS, consent, LWW, export, delete) against the local stack
@@ -64,6 +66,88 @@ jobs:
 
       - if: always()
         run: supabase stop --no-backup
+
+  eval:
+    name: Retrieval and authoring evals
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Runs when the prompt, the chunker, the retrieval code, the corpus
+    # manifest or the golden set changes — the things that move these numbers.
+    # Skips itself when the secrets it needs are absent, so a fork's pull
+    # request is not a red build.
+    env:
+      AI_PROVIDER: ${{ vars.AI_PROVIDER || 'deepseek' }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.EVAL_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.EVAL_SUPABASE_SERVICE_ROLE_KEY }}
+      EMBED_MODEL: ${{ vars.EMBED_MODEL || 'BAAI/bge-m3' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether this change can move the numbers
+        id: scope
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if [ -z "$base" ] || ! git cat-file -e "$base" 2>/dev/null; then
+            changed="all"
+          else
+            changed="$(git diff --name-only "$base" HEAD)"
+          fi
+          if printf '%s' "$changed" | grep -qE '^(all|content/voice/|lib/retrieval/|lib/authoring/|lib/eval/|evals/|scripts/|sources/manifest\.json)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing that affects retrieval, the prompt or the corpus changed."
+          fi
+
+      - name: Check the eval environment is configured
+        id: ready
+        if: steps.scope.outputs.run == 'true'
+        run: |
+          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "No corpus project configured (EVAL_SUPABASE_URL / EVAL_SUPABASE_SERVICE_ROLE_KEY); skipping."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$DEEPSEEK_API_KEY" ] && [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "No model key configured; skipping."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.run == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.ready.outputs.run == 'true'
+        run: npm ci
+
+      - name: Install the local embedder (not a package.json dependency)
+        if: steps.ready.outputs.run == 'true'
+        run: npm run embed:install
+
+      - name: Cache the embedding model weights
+        if: steps.ready.outputs.run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: .models
+          key: embed-${{ env.EMBED_MODEL }}
+
+      - name: Run the golden set
+        if: steps.ready.outputs.run == 'true'
+        run: npm run eval -- --out evals/runs/ci.json
+
+      - name: Keep the run
+        if: steps.ready.outputs.run == 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-run
+          path: evals/runs/ci.json
+          if-no-files-found: ignore
 
   migrate-preview:
     name: Apply migrations to the preview database

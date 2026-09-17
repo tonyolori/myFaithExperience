@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "ingest": "tsx scripts/ingest.ts",
     "authoring": "tsx scripts/authoring.ts",
+    "eval": "tsx scripts/eval.ts",
     "check:content": "node scripts/check-reviewed.mjs",
     "embed:install": "npm install --no-save --no-audit --no-fund @huggingface/transformers@4.3.0",
     "db:start": "supabase start",

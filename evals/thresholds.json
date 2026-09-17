@@ -1,0 +1,16 @@
+{
+  "notes": "Hard thresholds fail `npm run eval` and therefore CI: a citation that resolves to nothing, or a quotation the licence does not allow, is a regression that must not reach the site. The rest are reported and warn; --strict makes them fail too.",
+  "hard": {
+    "citationValidity": 1,
+    "licenceViolations": 0
+  },
+  "soft": {
+    "retrievalRecall": 0.8,
+    "refRecall": 0.9,
+    "citationSupport": 0.95,
+    "refusalAccuracy": 0.9,
+    "formatClean": 1,
+    "lengthOk": 0.9,
+    "voiceMin": 3.5
+  }
+}
