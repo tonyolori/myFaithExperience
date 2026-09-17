@@ -4,6 +4,12 @@ A Christian spiritual growth website: a 25-question spiritual assessment,
 written prayers grounded in Scripture, a personal prayer written for your
 situation, and a quiet dashboard of your journey.
 
+**Answers come from a library, not from a model's memory.** Written answers
+are drafted from public-domain and licensed texts that were actually
+retrieved and cited, reviewed by a person, and published as static MDX. The
+personal prayer route looks up real scripture before it writes. See
+[docs/retrieval.md](docs/retrieval.md).
+
 **Browser-first, account-optional.** Everything works with no account and no
 network. All personal data — assessment answers, results, bookmarks, saved
 books, reading progress, activity days — lives in the browser under an
@@ -181,6 +187,16 @@ returns `{ prayer, references[], showCrisisResources }`. The model answers
 with a small JSON object that [`lib/prayer/generate.ts`](lib/prayer/generate.ts)
 parses and tidies (any markdown the model reaches for is stripped).
 
+- **The scripture it cites is real.** Before generating, the route looks up
+  3–5 passages with `searchScripture()` and tells the model to cite only
+  those; anything it cites outside them is dropped before the response is
+  built. The lookup sends stopword-stripped search terms and parsed
+  references, never the message, and it uses the anon key through one
+  `SECURITY DEFINER` function that can read nothing but public-domain
+  scripture. If the corpus is unreachable the prayer is still written, with
+  no references rather than invented ones. See
+  [docs/retrieval.md](docs/retrieval.md).
+
 - **What you write is not kept.** The request body is validated, sent to the
   model, and dropped. It is never written to the database, never logged, and
   never part of an error report — the route logs step names and error class
@@ -202,11 +218,12 @@ parses and tidies (any markdown the model reaches for is stripped).
   there is no sign-in wall. Input is capped at 1,000 characters.
 
 **Expected cost per call** on `deepseek-flash` (peak rates: $0.30 / 1M
-uncached input tokens, $0.006 / 1M cached, $1.20 / 1M output): about 300
-uncached input tokens (the person's text), about 1,300 cached tokens (the
-system prompt, which is byte-stable so DeepSeek's automatic context cache
-hits) and about 200 output tokens, so **≈ $0.0004 per prayer**. At the
-default daily cap that bounds spend at about **$0.20/day, ~$6/month**. On
+uncached input tokens, $0.006 / 1M cached, $1.20 / 1M output): about 600
+uncached input tokens (the person's text and the retrieved passages), about
+1,400 cached tokens (the system prompt, which is byte-stable so DeepSeek's
+automatic context cache hits) and about 200 output tokens, so **≈ $0.0005 per
+prayer**. At the
+default daily cap that bounds spend at about **$0.25/day, ~$8/month**. On
 the Anthropic fallback (Haiku 4.5) it is about $0.002 per prayer, ~$30/month
 at the cap. Set a spend alert in whichever vendor console is live; the cap
 here is the hard stop, the console alert is the early warning.
@@ -233,6 +250,46 @@ requests — pushes the migrations to a preview database, and on `main` pushes
 migrations and auth config to production. Secrets: `SUPABASE_ACCESS_TOKEN`,
 `SUPABASE_PROJECT_REF` / `SUPABASE_PREVIEW_PROJECT_REF`, the DB passwords,
 `RESEND_API_KEY` and the Google OAuth client.
+
+A second job runs the retrieval evals when the prompt, the retrieval code,
+the corpus manifest or the golden set changes. It skips itself unless
+`EVAL_SUPABASE_URL`, `EVAL_SUPABASE_SERVICE_ROLE_KEY` and a model key are
+configured, because it needs an ingested corpus to measure anything. The
+`reviewed: false` gate runs as its own step on every build.
+
+## Retrieval and authoring
+
+Two things run on the corpus of source texts: a local authoring tool that
+drafts question-and-answer pages with real citations, and a small scripture
+lookup on the prayer route. [docs/retrieval.md](docs/retrieval.md) is the
+full account; the short version:
+
+```bash
+npm run embed:install                               # once: the local embedder, ~300 MB
+npm run ingest -- --list                            # what sources/manifest.json holds
+npm run ingest -- --dry-run sources/<path>          # how a text would chunk
+npm run ingest -- sources/<path>                    # chunk, embed locally, store
+npm run authoring -- draft "Is it okay to doubt God?"
+npm run authoring -- review                         # drafts nobody has read yet
+npm run eval                                        # the 40-question golden set
+```
+
+Three things are worth knowing before touching any of it.
+
+- **Nothing gets into the corpus that is not in
+  [`sources/manifest.json`](sources/manifest.json) with a licence tier**, and
+  in-copyright books are never ingested at all: they exist as a title to point
+  at in further reading. The database refuses to store them, not just the
+  script.
+- **Every citation is built from a chunk that was in the prompt.** A label
+  that resolves to nothing makes the draft invalid, and the command exits
+  non-zero.
+- **`npm run build` refuses to publish a file with `reviewed: false`.** The
+  authoring tool writes that line; only a person reading the draft removes it.
+
+Embeddings are computed locally (`BAAI/bge-m3` by default) because DeepSeek
+has no embeddings endpoint. The runtime is installed on demand rather than
+carried in `package.json`.
 
 ## The assessment
 
@@ -277,3 +334,9 @@ placeholder copy** except for the two lines that come straight from the
 mockups. The fallback prayer in `lib/prayer/generate.ts` (used only when the
 model fails for someone in distress) and the crisis-card wording are drafts
 too. `/ask` and `/resources` are designed placeholders awaiting content.
+
+[`content/voice/authoring-prompt.md`](content/voice/authoring-prompt.md) is a
+first pass at the answering voice, including three worked examples written to
+demonstrate the register rather than to be published. Edit it and re-run
+`npm run eval` to see what moved. The corpus itself is not in git: `sources/`
+holds the manifest until someone puts the texts beside it.

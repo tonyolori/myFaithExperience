@@ -88,8 +88,9 @@ request and response; thinking mode is **on by default** (the `fast` tier
 sends `thinking: { type: "disabled" }` because a prayer needs no reasoning
 budget and the route has a 25-second timeout); context caching is automatic
 and prefix-based; documented errors are 400, 401, 402, 422, 429, 500, 503.
-There is **no embeddings endpoint**. Nothing in this codebase asks for one;
-retrieval is a separate brief and will need a different vendor for embeddings.
+There is **no embeddings endpoint**, and nothing here asks DeepSeek for one:
+the retrieval pipeline computes its vectors locally with an ONNX model. See
+[retrieval.md](./retrieval.md).
 
 ## Switching provider
 
