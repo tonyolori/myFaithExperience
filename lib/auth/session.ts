@@ -93,11 +93,15 @@ export function initAuth(): () => void {
       user: { id: u.id, email: u.email ?? null, name: providerName },
     });
     if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
+      // Deferred: supabase-js holds its auth lock while this callback runs,
+      // and the merge calls getSession(), which would wait on that lock.
       // Never block the UI on the network; failures retry via the scheduler.
-      void mergeGuestIntoAccount()
-        .catch(() => {})
-        .then(() => refreshDisplayName())
-        .then(() => startSync());
+      setTimeout(() => {
+        void mergeGuestIntoAccount()
+          .catch(() => {})
+          .then(() => refreshDisplayName())
+          .then(() => startSync());
+      }, 0);
     }
   });
 

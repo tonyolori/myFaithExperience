@@ -29,7 +29,7 @@ test.describe("sign-in", () => {
 
   test("the account page is honest with guests", async ({ page }) => {
     await page.goto("/account");
-    await expect(page.getByText("You're not signed in.")).toBeVisible();
+    await expect(page.getByText(/You.re not signed in\./)).toBeVisible();
   });
 });
 
