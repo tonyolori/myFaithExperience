@@ -1,22 +1,65 @@
 # Rooted
 
 A Christian spiritual growth website: a 25-question spiritual assessment,
-written prayers grounded in Scripture, and a quiet dashboard of your journey.
+written prayers grounded in Scripture, a personal prayer written for your
+situation, and a quiet dashboard of your journey.
 
 **Browser-first, account-optional.** Everything works with no account and no
 network. All personal data — assessment answers, results, bookmarks, saved
 books, reading progress, activity days — lives in the browser under an
-anonymous guest id. There is no backend in this build.
+anonymous guest id. Signing in is an upgrade, never a gate: it adds the same
+data on your other devices, and that is all it adds.
 
 ## Running it
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # production build
-npm test           # unit + component tests (Vitest)
-npm run test:e2e   # end-to-end tests (Playwright; builds and serves on :3100)
+cp .env.example .env.local   # optional: everything works guest-only with no env at all
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # production build
 ```
+
+### With accounts and sync (local Supabase stack)
+
+Needs Docker. The Supabase CLI is a dev dependency, so `npx supabase` works.
+
+```bash
+npm run db:start             # starts Postgres, Auth, PostgREST; applies supabase/migrations and seed.sql
+npm run db:env               # prints API_URL / ANON_KEY / SERVICE_ROLE_KEY for .env.local
+npm run db:reset             # drop and re-apply migrations + seed
+npm run db:stop
+```
+
+Put `API_URL` and `ANON_KEY` from `db:env` into `.env.local` as
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, restart
+`npm run dev`, and `/sign-in` comes alive. Locally, sign-in emails are not
+sent — they're captured at **http://localhost:54324** (open it, click the
+link). Google sign-in needs an OAuth client; see `.env.example`.
+
+`supabase/seed.sql` creates `dev@rooted.local` with a saved book, a bookmark
+and three activity days, so signing in as that address on a fresh browser
+shows `pullAll()` bringing an account's data down.
+
+### Personal prayers (`POST /api/prayer`)
+
+Needs `ANTHROPIC_API_KEY`. For local development the `.env.example` Turnstile
+keys are Cloudflare's published always-pass test pair, and an in-memory rate
+limiter is used when Upstash isn't configured. **In production Upstash is
+required**: without it the route refuses every request rather than run
+uncapped.
+
+Tests:
+
+```bash
+npm test                     # unit + component (Vitest, fake IndexedDB, in-memory server)
+npm run test:integration     # RLS, consent, LWW, export, delete — against a running local stack
+npm run test:e2e             # Playwright; builds and serves on :3100
+npm run typecheck && npm run lint
+```
+
+For `test:integration`, export the local stack's credentials first:
+`eval "$(npm run -s db:env)"` — it reads `API_URL`, `ANON_KEY` and
+`SERVICE_ROLE_KEY`, and skips itself when they're absent.
 
 `/design` shows every component in every state (dev only; 404s in
 production unless `SHOW_DESIGN_PAGE` is set).
@@ -55,25 +98,133 @@ is optimistic (UI first, then persist), wrapped in try/catch so the app
 renders sensibly when storage is unavailable.
 
 ```
-lib/store/db.ts          Dexie schema + `outbox` table for future sync
-lib/store/guest.ts       anonymous guest UUID, created on first visit (IndexedDB, not a cookie)
-lib/store/assessment.ts  start, answer, goto, complete, latest, inProgress
-lib/store/bookmarks.ts   toggle(slug), list()
-lib/store/books.ts       save, toggleDone, remove, setProgress
-lib/store/activity.ts    markToday(), thisWeek()
-lib/store/sync.ts        stubs: flushOutbox(), pullAll(), mergeGuestIntoAccount()
+lib/store/db.ts               Dexie schema (v2) + `outbox` markers for sync
+lib/store/guest.ts            anonymous guest UUID (IndexedDB, not a cookie); removed once merged into an account
+lib/store/assessment.ts       start, answer, goto, complete, latest, inProgress
+lib/store/bookmarks.ts        toggle(slug), list()
+lib/store/books.ts            save, toggleDone, remove, setProgress
+lib/store/activity.ts         markToday(), thisWeek()
+lib/store/generatedPrayers.ts save, remove, list — personal prayers the user chose to keep
+lib/store/derived.ts          deriveResults(), resultFromRow()
+lib/store/local.ts            wipeLocal(), hasLocalData()
+lib/store/sync.ts             flushOutbox(), pullAll(), mergeGuestIntoAccount()  ← the whole browser⇄server contract
+lib/store/sync/codec.ts       row ⇄ server-row mapping, one spec per table
+lib/store/sync/remote.ts      the narrow server interface (supabase-js implementation; tests use an in-memory one)
+lib/store/sync/scheduler.ts   flush on write / online / visible / interval, with backoff
 ```
 
-Every mutation also appends to the `outbox` table, so a later sync pass only
-needs to fill in the three stubs in `lib/store/sync.ts` — no other module
-should change when a backend arrives.
+Every mutation also appends a marker to the `outbox` table. Every synced row
+carries `updatedAt`; completed assessments also carry their derived results
+(`scores`, `levels`, `overall`, `focusAreas`, `tags`, `doubtFrequency`) so
+they can sync — and render on another device — without their raw answers.
 
 `markToday()` fires on any meaningful action (answering a question, opening
 a prayer, marking a chapter) and drives the week dots on My Journey. They
 are activity days, not a streak.
 
 Zustand holds in-memory UI state only: the assessment flow
-(`lib/state/assessmentFlow.ts`) and toasts (`lib/state/toast.ts`).
+(`lib/state/assessmentFlow.ts`), toasts (`lib/state/toast.ts`) and the auth
+session (`lib/auth/session.ts`).
+
+## Accounts and sync
+
+Supabase (Postgres + Auth + Row-Level Security), project in the EU (Ireland)
+region. Auth is **magic link** and **Google** — no passwords. Transactional
+mail goes through Resend as Supabase's custom SMTP so it comes from the
+Rooted domain.
+
+- The schema lives in [`supabase/migrations/`](supabase/migrations/) and is
+  applied by the Supabase CLI — locally by `db:start`, in CI by
+  `supabase db push`. It is never click-edited in the dashboard. Auth
+  settings live in [`supabase/config.toml`](supabase/config.toml) and are
+  pushed with `supabase config push`.
+- One Postgres table per Dexie table plus `profiles` and `generated_prayers`.
+  **RLS is enabled and forced on every table**, deny by default, with
+  `user_id = auth.uid()` policies for select, insert, update and delete. That
+  is the entire authorisation layer; the anon key is safe in the browser only
+  because of it. The service-role key is used by nothing in the app — only by
+  the integration tests, to create throwaway users.
+- Conflicts: **last write wins by `updated_at`**, enforced both in a Postgres
+  trigger and on pull.
+- Sign-in lands on `/auth/callback`. Magic links use Supabase's `token_hash`
+  flow so a link requested on a laptop works when opened on a phone.
+
+How the outbox, the first-sign-in merge and the conflict rule work is written
+up in [`docs/sync.md`](docs/sync.md).
+
+### Privacy: assessment answers are special-category data
+
+The assessment records religious beliefs (GDPR Article 9). By default the raw
+per-question `answers` **never leave the browser** — only the derived scores,
+levels, focus areas, tags and doubt frequency sync. On `/account` an
+unticked-by-default checkbox ("Save my individual answers so I can see how
+I've changed") sets `profiles.consent_faith_answers_at`; only then do
+answers upload. Unticking it nulls every stored `answers` column server-side
+in the same transaction. A database trigger enforces the rule independently
+of the client.
+
+`/account` also offers **export** (every server row as one JSON download) and
+**delete** (server-side cascade delete, local IndexedDB wipe, sign-out).
+
+## Personal prayers
+
+The "Want a prayer written for your situation?" box on `/prayers` posts to
+`POST /api/prayer`, which calls Claude Haiku (`claude-haiku-4-5`) with the
+Rooted-voice system prompt in [`lib/prayer/generate.ts`](lib/prayer/generate.ts)
+and returns `{ prayer, references[], showCrisisResources }` as structured
+output.
+
+- **What you write is not kept.** The request body is validated, sent to the
+  model, and dropped. It is never written to the database, never logged, and
+  never part of an error report — the route logs step names and error class
+  names only ([`lib/server/safeLog.ts`](lib/server/safeLog.ts)), and a test
+  asserts the input appears in no log line even when the model call throws.
+  A prayer is stored only if the user taps **Save this prayer**, and then it
+  is the prayer text and references alone.
+- **Crisis language** (self-harm, suicidal ideation, abuse, immediate danger)
+  is detected deterministically in [`lib/prayer/crisis.ts`](lib/prayer/crisis.ts)
+  and by the model. Either sets `showCrisisResources: true`; the client then
+  renders a card with Irish and international lines. Someone in distress
+  always gets a prayer — if the model fails, a fallback prayer is returned
+  rather than an error.
+- **Abuse and cost control**: a Cloudflare Turnstile token is required;
+  Upstash Redis rate-limits to 5 per hour per guest id (or user id when
+  signed in) and per IP; a hard daily cap across all users
+  (`PRAYER_DAILY_CAP`, default 500) returns 503 once hit and fires one alert
+  (error log + optional `ALERT_WEBHOOK_URL`). Guests may use the feature —
+  there is no sign-in wall. Input is capped at 1,000 characters.
+
+**Expected cost per call** on Haiku 4.5 ($1 / 1M input tokens, $5 / 1M
+output): roughly 600–850 input tokens (system prompt + up to 1,000 characters
+of input + the output schema) and about 200–250 output tokens, so
+**≈ $0.002 per prayer** — about a fifth of a cent. At the default daily cap
+that bounds spend at about **$1/day, ~$30/month**. Set a monthly spend alert
+in the Anthropic console (Settings → Limits → usage notifications) at
+whatever headroom you're comfortable with; the cap here is the hard stop,
+the console alert is the early warning.
+
+## Security headers
+
+[`next.config.ts`](next.config.ts) sends a Content Security Policy on every
+response allowing only `fonts.gstatic.com`, the Supabase project URL and
+Cloudflare Turnstile as third parties, plus HSTS, `frame-ancestors 'none'`
+(and `X-Frame-Options: DENY`), `X-Content-Type-Options: nosniff`, a strict
+referrer policy and a locked-down permissions policy.
+
+## Environment
+
+Every variable, with a comment on where it comes from, is in
+[`.env.example`](.env.example). Nothing secret is in `NEXT_PUBLIC_*`.
+
+## CI
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) starts a local
+Supabase stack on the runner (which applies every migration and the seed),
+runs lint, typecheck, unit, integration, build and Playwright, then — on pull
+requests — pushes the migrations to a preview database, and on `main` pushes
+migrations and auth config to production. Secrets: `SUPABASE_ACCESS_TOKEN`,
+`SUPABASE_PROJECT_REF` / `SUPABASE_PREVIEW_PROJECT_REF`, the DB passwords,
+`RESEND_API_KEY` and the Google OAuth client.
 
 ## The assessment
 
@@ -85,7 +236,9 @@ statement values), `breadth` (positives selected ÷ positives available),
 unscored). Scoring is one pure function,
 [`lib/assessment/score.ts`](lib/assessment/score.ts), unit-tested for every
 mapping, every band boundary and the focus-area tie-break; the results page,
-the sample card and the journey bars all render from it.
+the sample card and the journey bars all render from it (via
+`resultFromRow`, which prefers a row's stored derived results when its
+answers aren't on this device).
 
 ## Adding a prayer
 
@@ -113,7 +266,6 @@ the sample card and the journey bars all render from it.
 The wording in [`content/results/copy.json`](content/results/copy.json)
 (focus-card copy per area/tag and the doubt-frequency notes) is **draft
 placeholder copy** except for the two lines that come straight from the
-mockups. Edit that file freely; no code changes needed. `/ask` and
-`/resources` are designed placeholders awaiting content, and the "prayer
-written for your situation" box is rendered but disabled until its server
-route exists.
+mockups. The fallback prayer in `lib/prayer/generate.ts` (used only when the
+model fails for someone in distress) and the crisis-card wording are drafts
+too. `/ask` and `/resources` are designed placeholders awaiting content.
