@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createComplete, providerFromEnv, resetProvider } from "@/lib/ai";
 import { FALLBACK_PRAYER, SYSTEM_PROMPT, aiGenerator } from "@/lib/prayer/generate";
 import { createPrayerHandler, MESSAGES, type PrayerDeps } from "@/lib/prayer/handler";
+import type { ScripturePassage } from "@/lib/retrieval/types";
 import { memoryLimits } from "@/lib/server/ratelimit";
 import {
   anthropicMessage,
@@ -30,13 +31,32 @@ const CRISIS_INPUTS = [
   "I am not safe at home tonight",
 ];
 
+/**
+ * Scripture the route would have retrieved. Injected rather than searched so
+ * these tests need no database; searchScripture has its own suite.
+ */
+const OFFERED: ScripturePassage[] = [
+  {
+    id: "p1",
+    sourceSlug: "web-bible",
+    sourceTitle: "World English Bible",
+    ref: "Psalm 46:1",
+    book: "Psalms",
+    chapter: 46,
+    verseStart: 1,
+    verseEnd: 1,
+    text: "God is our refuge and strength, a very present help in trouble.",
+    matchedBy: "search",
+  },
+];
+
 const DEEPSEEK_ENV = { AI_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "sk-d" };
 const ANTHROPIC_ENV = { AI_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "sk-a" };
 
 function setup(env: Record<string, string>, respond: Responder, overrides: Partial<PrayerDeps> = {}) {
   const t = fakeTransport(respond);
   const provider = providerFromEnv(env, { fetch: t.fetch });
-  const generate = aiGenerator(createComplete(provider, { sleep: async () => {} }));
+  const generate = aiGenerator(createComplete(provider, { sleep: async () => {} }), async () => OFFERED);
   const handler = createPrayerHandler({
     verifyTurnstile: async (token) => token === "good",
     limits: memoryLimits(),
@@ -90,6 +110,10 @@ describe("POST /api/prayer with AI_PROVIDER=deepseek", () => {
     expect(messages[0]).toEqual({ role: "system", content: SYSTEM_PROMPT });
     expect(messages.at(-1)?.role).toBe("user");
     expect(messages.at(-1)?.content).toContain(SECRET);
+    // Retrieved scripture rides in the user message, after the cacheable
+    // system prompt and before the person's own words.
+    const last = messages.at(-1)!.content;
+    expect(last.indexOf("Psalm 46:1")).toBeLessThan(last.indexOf(SECRET));
     expect(messages.filter((m) => m.role === "system")).toHaveLength(1);
   });
 

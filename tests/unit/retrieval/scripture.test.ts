@@ -1,7 +1,13 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from "vitest";
 import { TtlCache } from "@/lib/retrieval/cache";
-import { resetScriptureCache, searchScripture } from "@/lib/retrieval/scripture";
+import {
+  formatPassages,
+  groundedReferences,
+  referenceIsGrounded,
+  resetScriptureCache,
+  searchScripture,
+} from "@/lib/retrieval/scripture";
 import type { ScripturePassage } from "@/lib/retrieval/types";
 import { fakeRpc, scriptureRow } from "@/tests/fakes/fakeRetrieval";
 
@@ -76,5 +82,61 @@ describe("searchScripture", () => {
   it("raises a database failure to the caller", async () => {
     const client = fakeRpc({ search_scripture: { error: "permission denied" } });
     await expect(searchScripture("anxious", { client, cache: null })).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe("referenceIsGrounded", () => {
+  const passages: ScripturePassage[] = [
+    {
+      id: "p1",
+      sourceSlug: "web-bible",
+      sourceTitle: "World English Bible",
+      ref: "Philippians 4:6-7",
+      book: "Philippians",
+      chapter: 4,
+      verseStart: 6,
+      verseEnd: 7,
+      text: "In nothing be anxious.",
+      matchedBy: "reference",
+    },
+  ];
+
+  it("accepts the passage itself and a narrower citation of it", () => {
+    expect(referenceIsGrounded("Philippians 4:6-7", passages)).toBe(true);
+    expect(referenceIsGrounded("Philippians 4:7", passages)).toBe(true);
+    expect(referenceIsGrounded("Phil 4:6", passages)).toBe(true);
+  });
+
+  it("rejects a neighbouring verse, another chapter, another book and a book that does not exist", () => {
+    expect(referenceIsGrounded("Philippians 4:8", passages)).toBe(false);
+    expect(referenceIsGrounded("Philippians 3:6", passages)).toBe(false);
+    expect(referenceIsGrounded("Colossians 4:6", passages)).toBe(false);
+    expect(referenceIsGrounded("Hezekiah 3:16", passages)).toBe(false);
+  });
+
+  it("keeps only the grounded references", () => {
+    expect(groundedReferences(["Philippians 4:7", "Psalm 23:1"], passages)).toEqual(["Philippians 4:7"]);
+    expect(groundedReferences(["Psalm 23:1"], [])).toEqual([]);
+  });
+});
+
+describe("formatPassages", () => {
+  it("writes one reference and its text per passage", () => {
+    expect(
+      formatPassages([
+        {
+          id: "p1",
+          sourceSlug: "web-bible",
+          sourceTitle: "World English Bible",
+          ref: "Psalm 34:18",
+          book: "Psalms",
+          chapter: 34,
+          verseStart: 18,
+          verseEnd: 18,
+          text: "Yahweh is near to those who have a broken heart.",
+          matchedBy: "search",
+        },
+      ]),
+    ).toBe("Psalm 34:18 — Yahweh is near to those who have a broken heart.");
   });
 });

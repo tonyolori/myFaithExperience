@@ -139,3 +139,34 @@ export async function searchScripture(
   cache?.set(key, passages, now());
   return passages;
 }
+
+/**
+ * Is a reference the model wrote covered by a passage it was given?
+ *
+ * The prompt says to cite only from the list. This is the part that does not
+ * depend on the model having listened: a reference that names a book,
+ * chapter and verse outside the retrieved passages is dropped before it
+ * reaches anybody. Citing verse 6 of a retrieved 6-7 passage is fine —
+ * narrowing a passage is still citing it.
+ */
+export function referenceIsGrounded(reference: string, passages: ScripturePassage[]): boolean {
+  const [ref] = parseReferences(reference, 1);
+  if (!ref) return false;
+  return passages.some((passage) => {
+    if (passage.book.toLowerCase() !== ref.book.toLowerCase()) return false;
+    if (passage.chapter !== ref.chapter) return false;
+    if (ref.verseStart === null) return true;
+    const end = ref.verseEnd ?? ref.verseStart;
+    return ref.verseStart <= passage.verseEnd && end >= passage.verseStart;
+  });
+}
+
+/** The subset of `references` that the retrieved passages actually support. */
+export function groundedReferences(references: string[], passages: ScripturePassage[]): string[] {
+  return references.filter((reference) => referenceIsGrounded(reference, passages));
+}
+
+/** "Philippians 4:6-7 — In nothing be anxious…", one per line, for the prompt. */
+export function formatPassages(passages: ScripturePassage[]): string {
+  return passages.map((passage) => `${passage.ref} — ${passage.text}`).join("\n\n");
+}

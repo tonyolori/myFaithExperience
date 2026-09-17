@@ -31,6 +31,13 @@ const limits = upstashLimits() ?? (isProduction ? null : memoryLimits());
  * Prayers come from whichever provider AI_PROVIDER names (see lib/ai and
  * docs/ai-providers.md). The provider is read from the environment on the
  * first request and kept for the life of the process.
+ *
+ * Before generating, aiGenerator() looks scripture up with searchScripture()
+ * and passes the passages into the prompt, so the prayer cites verses that
+ * exist and say what they are cited for. That lookup uses the anon key and
+ * the one SECURITY DEFINER function the site can call; it sends derived
+ * search terms rather than the person's message, and it is allowed to fail —
+ * the prayer is then written without references rather than not at all.
  */
 export const POST = createPrayerHandler({
   verifyTurnstile: createTurnstileVerifier(),

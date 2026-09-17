@@ -2,6 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { complete as defaultComplete, type CompleteArgs, type CompleteResult } from "@/lib/ai";
+import {
+  formatPassages,
+  groundedReferences,
+  searchScripture,
+} from "@/lib/retrieval/scripture";
+import type { ScripturePassage } from "@/lib/retrieval/types";
+import { errorName, safeError } from "@/lib/server/safeLog";
 
 export interface GeneratedPrayer {
   prayer: string;
@@ -25,10 +32,14 @@ export function loadSystemPrompt(): string {
 
 export const SYSTEM_PROMPT = loadSystemPrompt();
 
+/** Passages the model may cite. 3–5 is what the prompt is written for. */
+export const SCRIPTURE_LIMIT = 5;
+
 /**
  * Used only when the model answers with nothing and the person may be in
  * distress — the route must never answer someone in crisis with nothing.
- * Draft wording; the owner writes final prayer copy.
+ * Draft wording; the owner writes final prayer copy. Its two references are
+ * checked by hand rather than retrieved, because this text is ours.
  */
 export const FALLBACK_PRAYER: GeneratedPrayer = {
   prayer:
@@ -93,43 +104,91 @@ function parseJsonObject(text: string): unknown {
  * that isn't the requested JSON throws a PrayerParseError, whose message
  * never contains the text.
  */
-export function parsePrayer(text: string): GeneratedPrayer {
+export function parsePrayer(text: string, offered?: ScripturePassage[]): GeneratedPrayer {
   const trimmed = text.trim();
   if (!trimmed) return FALLBACK_PRAYER;
   const parsed = PrayerOutput.safeParse(parseJsonObject(trimmed));
   if (!parsed.success) throw new PrayerParseError();
   const prayer = tidyPrayer(parsed.data.prayer);
   if (!prayer) return FALLBACK_PRAYER;
+  const cited = parsed.data.references.map((r) => r.trim()).filter(Boolean);
+  // When passages were retrieved, they are the whole permitted set. A
+  // reference outside them is dropped here rather than trusted to the prompt:
+  // this is the check that stops a beautiful prayer citing a verse that does
+  // not exist. `offered` is undefined only where nothing was retrieved to
+  // check against, which is the tests and callers that did not retrieve.
+  const references = offered === undefined ? cited : groundedReferences(cited, offered);
   return {
     prayer,
-    references: parsed.data.references.map((r) => r.trim()).filter(Boolean).slice(0, 2),
+    references: references.slice(0, 2),
     crisis: parsed.data.crisis,
   };
 }
 
 export type Complete = (args: CompleteArgs) => Promise<CompleteResult>;
 
+/** Scripture for one situation. Returns [] rather than failing the prayer. */
+export type ScriptureRetriever = (situation: string) => Promise<ScripturePassage[]>;
+
+/**
+ * The default retriever. Retrieval is an improvement to the prayer, not a
+ * precondition for one: if the corpus is unreachable the route still answers,
+ * with no references rather than invented ones. The log line records that it
+ * happened and the error's name — never the situation, never the query.
+ */
+export function scriptureRetriever(
+  search: typeof searchScripture = searchScripture,
+): ScriptureRetriever {
+  return async (situation) => {
+    try {
+      return await search(situation, { limit: SCRIPTURE_LIMIT });
+    } catch (err) {
+      safeError({
+        route: "/api/prayer",
+        event: "scripture_search_failed",
+        step: "retrieve",
+        errorName: errorName(err),
+      });
+      return [];
+    }
+  };
+}
+
+/** The passages block, or the instruction to cite nothing when there are none. */
+export function passagesMessage(passages: ScripturePassage[]): string {
+  if (!passages.length) {
+    return "No passages were found for this situation, so cite none: return an empty references list.";
+  }
+  return `These are the only passages you may cite:\n\n<passages>\n${formatPassages(passages)}\n</passages>`;
+}
+
 /**
  * Asks the configured provider for a prayer. The situation text goes to the
  * model and nowhere else: it is not logged, not stored, and not part of any
- * thrown error.
+ * thrown error. Scripture is retrieved first so that what the prayer cites is
+ * a passage that exists and says what it is cited for.
  */
-export function aiGenerator(complete: Complete = defaultComplete): PrayerGenerator {
+export function aiGenerator(
+  complete: Complete = defaultComplete,
+  retrieve: ScriptureRetriever = scriptureRetriever(),
+): PrayerGenerator {
   return async (situation) => {
+    const passages = await retrieve(situation);
     const result = await complete({
       // Prompt caching: every adapter sends `system` first, so it must stay
       // byte-stable across requests (no dates, no per-user content). The
-      // person's text is the only variable part and it comes last. Keep it so.
+      // passages and the person's text are the variable part and they come
+      // last, the person's text last of all. Keep it so.
       system: SYSTEM_PROMPT,
       messages: [
         {
           role: "user",
-          content: `Here is what I'm going through:\n\n<situation>\n${situation}\n</situation>`,
+          content: `${passagesMessage(passages)}\n\nHere is what I'm going through:\n\n<situation>\n${situation}\n</situation>`,
         },
       ],
       tier: "fast",
       maxTokens: 1024,
     });
-    return parsePrayer(result.text);
+    return parsePrayer(result.text, passages);
   };
 }

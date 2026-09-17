@@ -7,6 +7,7 @@ import {
   SYSTEM_PROMPT,
   aiGenerator,
   parsePrayer,
+  scriptureRetriever,
   tidyPrayer,
 } from "@/lib/prayer/generate";
 
@@ -23,6 +24,12 @@ describe("SYSTEM_PROMPT (content/voice/system-prompt.md)", () => {
     expect(SYSTEM_PROMPT).toMatch(/Never refuse, and never leave the prayer empty/);
     expect(SYSTEM_PROMPT).toMatch(/set crisis to true/);
     expect(SYSTEM_PROMPT).toMatch(/return only a JSON object/i);
+  });
+
+  it("allows only the passages the route retrieved to be cited", () => {
+    expect(SYSTEM_PROMPT).toMatch(/those are the only ones you may cite/);
+    expect(SYSTEM_PROMPT).toMatch(/do not reach for a verse you remember/);
+    expect(SYSTEM_PROMPT).toMatch(/If the list is empty, return an empty references list/);
   });
 
   it("carries three worked examples in the target voice, one of them a crisis case", () => {
@@ -105,15 +112,33 @@ describe("tidyPrayer", () => {
   });
 });
 
+const PASSAGES = [
+  {
+    id: "v1",
+    sourceSlug: "web-bible",
+    sourceTitle: "World English Bible",
+    ref: "Psalm 46:1",
+    book: "Psalms",
+    chapter: 46,
+    verseStart: 1,
+    verseEnd: 1,
+    text: "God is our refuge and strength, a very present help in trouble.",
+    matchedBy: "search" as const,
+  },
+];
+
 describe("aiGenerator", () => {
-  it("asks the fast tier with the system prompt separate and the situation last", async () => {
-    const complete = vi.fn<(args: CompleteArgs) => Promise<CompleteResult>>(async () => ({
-      text: OK_JSON,
+  const completion = (text: string) =>
+    vi.fn<(args: CompleteArgs) => Promise<CompleteResult>>(async () => ({
+      text,
       usage: { inputTokens: 1, outputTokens: 1 },
       provider: "fake",
       model: "m",
     }));
-    const out = await aiGenerator(complete)(SECRET);
+
+  it("asks the fast tier with the system prompt separate and the situation last", async () => {
+    const complete = completion(OK_JSON);
+    const out = await aiGenerator(complete, async () => PASSAGES)(SECRET);
     expect(out).toEqual(OK);
     expect(complete).toHaveBeenCalledTimes(1);
     const args = complete.mock.calls[0][0];
@@ -125,8 +150,64 @@ describe("aiGenerator", () => {
     expect(args.messages[0].content.endsWith(`<situation>\n${SECRET}\n</situation>`)).toBe(true);
   });
 
+  it("puts the retrieved passages in the prompt, before the situation", async () => {
+    const complete = completion(OK_JSON);
+    await aiGenerator(complete, async () => PASSAGES)(SECRET);
+    const content = complete.mock.calls[0][0].messages[0].content;
+    expect(content).toContain("These are the only passages you may cite");
+    expect(content).toContain("Psalm 46:1 — God is our refuge and strength");
+    expect(content.indexOf("<passages>")).toBeLessThan(content.indexOf("<situation>"));
+  });
+
+  it("drops a reference the retrieved passages do not support", async () => {
+    const invented = JSON.stringify({
+      prayer: "Lord, I bring what I cannot carry. Hold my family close. Amen.",
+      references: ["Psalm 46:1", "Hezekiah 3:16"],
+      crisis: false,
+    });
+    const out = await aiGenerator(completion(invented), async () => PASSAGES)(SECRET);
+    expect(out.references).toEqual(["Psalm 46:1"]);
+  });
+
+  it("keeps a narrower citation of a retrieved passage", async () => {
+    const passage = { ...PASSAGES[0], ref: "Philippians 4:6-7", book: "Philippians", chapter: 4, verseStart: 6, verseEnd: 7 };
+    const narrowed = JSON.stringify({ prayer: "Lord, hear me. Amen.", references: ["Philippians 4:7"], crisis: false });
+    const out = await aiGenerator(completion(narrowed), async () => [passage])(SECRET);
+    expect(out.references).toEqual(["Philippians 4:7"]);
+  });
+
+  it("tells the model to cite nothing when nothing was retrieved, and drops what it cites anyway", async () => {
+    const complete = completion(OK_JSON);
+    const out = await aiGenerator(complete, async () => [])(SECRET);
+    expect(complete.mock.calls[0][0].messages[0].content).toContain("return an empty references list");
+    expect(out.references).toEqual([]);
+    expect(out.prayer).toBe(OK.prayer);
+  });
+
+  it("still answers when scripture search fails, with no references", async () => {
+    const retrieve = scriptureRetriever(async () => {
+      throw new Error("permission denied for function search_scripture");
+    });
+    const out = await aiGenerator(completion(OK_JSON), retrieve)(SECRET);
+    expect(out.prayer).toBe(OK.prayer);
+    expect(out.references).toEqual([]);
+  });
+
+  it("never records the situation when scripture search fails", async () => {
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((line: unknown) => void logged.push(String(line)));
+    const retrieve = scriptureRetriever(async () => {
+      throw new Error(`no route to host while searching for ${SECRET}`);
+    });
+    await aiGenerator(completion(OK_JSON), retrieve)(SECRET);
+    spy.mockRestore();
+    expect(logged.join("\n")).toContain("scripture_search_failed");
+    expect(logged.join("\n")).not.toContain(SECRET);
+    expect(logged.join("\n")).not.toContain("no route to host");
+  });
+
   it("returns the fallback when the provider answers with nothing", async () => {
     const complete = async () => ({ text: "", usage: { inputTokens: 1, outputTokens: 0 }, provider: "fake", model: "m" });
-    expect(await aiGenerator(complete)(SECRET)).toBe(FALLBACK_PRAYER);
+    expect(await aiGenerator(complete, async () => PASSAGES)(SECRET)).toBe(FALLBACK_PRAYER);
   });
 });
