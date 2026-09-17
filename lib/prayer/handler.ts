@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { detectCrisis } from "./crisis";
 import { FALLBACK_PRAYER, type PrayerGenerator } from "./generate";
+import { AiConfigError } from "@/lib/ai/types";
 import type { PrayerLimits } from "@/lib/server/ratelimit";
 import { secondsUntilUtcMidnight } from "@/lib/server/ratelimit";
 import { errorName, safeError, statusOf } from "@/lib/server/safeLog";
@@ -121,15 +122,30 @@ export function createPrayerHandler(deps: PrayerDeps) {
       try {
         generated = await deps.generate(text);
       } catch (err) {
-        safeError({
-          route: "/api/prayer",
-          event: "generate_failed",
-          step,
-          errorName: errorName(err),
-          status: statusOf(err),
-        });
+        if (err instanceof AiConfigError) {
+          // Missing AI_PROVIDER key: name the variable (never anything else).
+          safeError({
+            route: "/api/prayer",
+            event: "ai_unconfigured",
+            step,
+            errorName: err.name,
+            variable: err.variable,
+          });
+        } else {
+          safeError({
+            route: "/api/prayer",
+            event: "generate_failed",
+            step,
+            errorName: errorName(err),
+            status: statusOf(err),
+          });
+        }
         // Someone in distress must never get an empty answer.
-        if (!local.crisis) return json(502, { error: MESSAGES.failed });
+        if (!local.crisis) {
+          return err instanceof AiConfigError
+            ? json(503, { error: MESSAGES.unavailable })
+            : json(502, { error: MESSAGES.failed });
+        }
         generated = FALLBACK_PRAYER;
       }
 

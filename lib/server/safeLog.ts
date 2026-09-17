@@ -10,6 +10,8 @@ export interface SafeFields {
   status?: number;
   errorName?: string;
   count?: number;
+  /** Name of an environment variable, for configuration errors. */
+  variable?: string;
 }
 
 export function safeInfo(fields: SafeFields): void {

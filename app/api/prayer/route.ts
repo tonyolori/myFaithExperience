@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { anthropicGenerator } from "@/lib/prayer/generate";
+import { aiGenerator } from "@/lib/prayer/generate";
 import { createPrayerHandler } from "@/lib/prayer/handler";
 import { dailyCapAlert } from "@/lib/server/alert";
 import { memoryLimits, upstashLimits } from "@/lib/server/ratelimit";
@@ -27,10 +27,15 @@ async function resolveUser(bearer: string | null): Promise<string | null> {
 
 const limits = upstashLimits() ?? (isProduction ? null : memoryLimits());
 
+/**
+ * Prayers come from whichever provider AI_PROVIDER names (see lib/ai and
+ * docs/ai-providers.md). The provider is read from the environment on the
+ * first request and kept for the life of the process.
+ */
 export const POST = createPrayerHandler({
   verifyTurnstile: createTurnstileVerifier(),
   limits,
-  generate: anthropicGenerator(),
+  generate: aiGenerator(),
   resolveUser,
   alert: dailyCapAlert,
 });
