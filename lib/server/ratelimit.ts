@@ -1,0 +1,111 @@
+import { Ratelimit } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
+
+/** Per-client and per-IP allowance for /api/prayer. */
+export const PRAYERS_PER_HOUR = 5;
+/** Hard cap across all users per UTC day; overridable via PRAYER_DAILY_CAP. */
+export const DEFAULT_DAILY_CAP = 500;
+
+export interface LimitResult {
+  success: boolean;
+  /** Epoch ms when the window resets. */
+  reset: number;
+}
+
+export interface DailyResult {
+  allowed: boolean;
+  /** True on exactly the request that crossed the cap — fire the alert once. */
+  crossed: boolean;
+  count: number;
+}
+
+export interface PrayerLimits {
+  perClient(key: string): Promise<LimitResult>;
+  perIp(ip: string): Promise<LimitResult>;
+  daily(): Promise<DailyResult>;
+}
+
+export function dailyCap(): number {
+  const n = Number(process.env.PRAYER_DAILY_CAP);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : DEFAULT_DAILY_CAP;
+}
+
+export function utcDay(now = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+export function secondsUntilUtcMidnight(now = new Date()): number {
+  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  return Math.max(1, Math.ceil((next - now.getTime()) / 1000));
+}
+
+/** Upstash-backed limits; null when the REST credentials aren't configured. */
+export function upstashLimits(
+  url = process.env.UPSTASH_REDIS_REST_URL,
+  token = process.env.UPSTASH_REDIS_REST_TOKEN,
+): PrayerLimits | null {
+  if (!url || !token) return null;
+  const redis = new Redis({ url, token });
+  const mk = (prefix: string) =>
+    new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(PRAYERS_PER_HOUR, "1 h"),
+      prefix,
+      analytics: false,
+    });
+  const client = mk("rooted:prayer:client");
+  const ip = mk("rooted:prayer:ip");
+  return {
+    async perClient(key) {
+      const r = await client.limit(key);
+      return { success: r.success, reset: r.reset };
+    },
+    async perIp(key) {
+      const r = await ip.limit(key);
+      return { success: r.success, reset: r.reset };
+    },
+    async daily() {
+      const cap = dailyCap();
+      const key = `rooted:prayer:daily:${utcDay()}`;
+      const count = await redis.incr(key);
+      if (count === 1) await redis.expire(key, 2 * 86_400);
+      return { allowed: count <= cap, crossed: count === cap + 1, count };
+    },
+  };
+}
+
+/**
+ * In-memory limits for local development and tests. Never used in
+ * production: the route fails closed there when Upstash is missing.
+ */
+export function memoryLimits(now: () => number = Date.now): PrayerLimits {
+  const windows = new Map<string, number[]>();
+  const HOUR = 3_600_000;
+  const hit = (key: string): LimitResult => {
+    const t = now();
+    const recent = (windows.get(key) ?? []).filter((x) => t - x < HOUR);
+    if (recent.length >= PRAYERS_PER_HOUR) {
+      windows.set(key, recent);
+      return { success: false, reset: recent[0] + HOUR };
+    }
+    recent.push(t);
+    windows.set(key, recent);
+    return { success: true, reset: t + HOUR };
+  };
+  let day = "";
+  let count = 0;
+  return {
+    perClient: async (k) => hit(`c:${k}`),
+    perIp: async (k) => hit(`i:${k}`),
+    daily: async () => {
+      const today = utcDay(new Date(now()));
+      if (today !== day) {
+        day = today;
+        count = 0;
+      }
+      count += 1;
+      const cap = dailyCap();
+      return { allowed: count <= cap, crossed: count === cap + 1, count };
+    },
+  };
+}
