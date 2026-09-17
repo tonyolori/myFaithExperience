@@ -105,13 +105,23 @@ create table public.chunks (
   ref         text,
   text        text not null,
   token_count int not null check (token_count >= 0),
-  -- sha256 of `text`. Lets a re-ingest keep the embedding of every chunk
-  -- whose text did not change, which is also how a long book resumes.
+  -- sha256 of the exact string handed to the embedder (the heading line plus
+  -- the text). Lets a re-ingest keep the embedding of every chunk that did not
+  -- change, which is also how a long book resumes after a failure.
   text_sha    text not null,
   embedding   extensions.vector(1024),
   -- The model behind this row's vector; NULL while a chunk is waiting for one.
   embed_model text,
-  tsv         tsvector generated always as (to_tsvector('english', "text")) stored,
+  -- The reference and headings are indexed with the text: a lexical search
+  -- for "Philippians" or "Letter 4" should find the passage, and the chunk
+  -- text itself carries neither.
+  tsv         tsvector generated always as (
+                to_tsvector(
+                  'english',
+                  coalesce(ref, '') || ' ' || coalesce(chapter, '') || ' ' ||
+                  coalesce(section, '') || ' ' || "text"
+                )
+              ) stored,
   -- Denormalised from sources.licence by the trigger below, for query-time
   -- filtering without a join. It cannot drift: the trigger overwrites it.
   licence     public.licence_tier not null,
@@ -131,7 +141,7 @@ create table public.chunks (
 comment on column public.chunks.licence is
   'Copied from sources.licence by chunks_sync_licence(). Query-time filter; never set by the client.';
 comment on column public.chunks.text_sha is
-  'sha256 of text. Unchanged text keeps its embedding across re-ingests.';
+  'sha256 of what was embedded (heading + text). Unchanged chunks keep their embedding across re-ingests.';
 
 -- Keep the denormalised licence honest: it is always the source's licence,
 -- whatever the caller passed. Combined with the check constraint above, an

@@ -47,3 +47,15 @@ next-env.d.ts
 
 # keep the documented example env
 !.env.example
+
+# retrieval corpus: the texts themselves are not in git (size, and some are
+# licensed to us rather than to everyone who clones this)
+/sources/*
+!/sources/manifest.json
+!/sources/README.md
+
+# locally downloaded embedding models
+/.models/
+
+# eval runs
+/evals/runs/

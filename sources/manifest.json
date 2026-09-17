@@ -1,0 +1,139 @@
+{
+  "sources": [
+    {
+      "slug": "web-bible",
+      "title": "World English Bible",
+      "author": null,
+      "licence": "public-domain",
+      "year": 2000,
+      "url": "https://ebible.org/web/",
+      "notes": "Public domain by the publisher's own dedication. Download the verse-per-line plain text and put it under sources/web-bible/. The KJV is NOT interchangeable here: it is public domain in the United States but held under perpetual Crown letters patent in the United Kingdom, which is where this site is read.",
+      "isScripture": true,
+      "format": "verses",
+      "path": "web-bible",
+      "targetTokens": 180
+    },
+    {
+      "slug": "brother-lawrence-practice",
+      "title": "The Practice of the Presence of God",
+      "author": "Brother Lawrence",
+      "licence": "public-domain",
+      "year": 1692,
+      "url": "https://www.gutenberg.org/ebooks/5657",
+      "notes": "Use the Project Gutenberg text, which is the anonymous pre-1900 English translation. A modern translation of the same book is a new copyrighted work and cannot be used here.",
+      "format": "prose",
+      "path": "brother-lawrence-practice"
+    },
+    {
+      "slug": "augustine-confessions",
+      "title": "The Confessions of Saint Augustine",
+      "author": "Augustine of Hippo",
+      "licence": "public-domain",
+      "year": 1838,
+      "url": "https://www.gutenberg.org/ebooks/3296",
+      "notes": "E. B. Pusey's 1838 translation, which is public domain. The Chadwick (1991) and Boulding (1997) translations are in copyright and must not be used.",
+      "format": "prose",
+      "path": "augustine-confessions"
+    },
+    {
+      "slug": "a-kempis-imitation",
+      "title": "The Imitation of Christ",
+      "author": "Thomas à Kempis",
+      "licence": "public-domain",
+      "year": 1418,
+      "url": "https://www.gutenberg.org/ebooks/1653",
+      "notes": "The Benham (1905) translation. As with Augustine, the work is ancient but every translation has its own copyright; use the one linked here.",
+      "format": "prose",
+      "path": "a-kempis-imitation"
+    },
+    {
+      "slug": "spurgeon-morning-and-evening",
+      "title": "Morning and Evening",
+      "author": "Charles Spurgeon",
+      "licence": "public-domain",
+      "year": 1865,
+      "url": "https://www.gutenberg.org/ebooks/68276",
+      "notes": "Spurgeon died in 1892, so his own words are public domain. Modern 'updated language' editions are new works and are not.",
+      "format": "prose",
+      "path": "spurgeon-morning-and-evening"
+    },
+    {
+      "slug": "westminster-shorter-catechism",
+      "title": "The Westminster Shorter Catechism",
+      "author": null,
+      "licence": "public-domain",
+      "year": 1647,
+      "url": "https://www.ccel.org/ccel/anonymous/westminster3.html",
+      "notes": "Historic catechism, public domain. Question-and-answer text; each question is a section heading.",
+      "format": "prose",
+      "path": "westminster-shorter-catechism",
+      "targetTokens": 300
+    },
+    {
+      "slug": "rooted-prayers",
+      "title": "Rooted prayers",
+      "author": "Rooted",
+      "licence": "own",
+      "year": 2026,
+      "url": null,
+      "notes": "Our own published prayers, read straight from content/prayers. Quote freely; they are ours.",
+      "format": "prose",
+      "path": "../content/prayers",
+      "targetTokens": 300
+    },
+    {
+      "slug": "keller-reason-for-god",
+      "title": "The Reason for God",
+      "author": "Timothy Keller",
+      "licence": "reference-only",
+      "year": 2008,
+      "url": null,
+      "notes": "In copyright. Pointer citations only: name the chapter a question is worked through in, never quote or paraphrase a passage."
+    },
+    {
+      "slug": "comer-ruthless-elimination-of-hurry",
+      "title": "The Ruthless Elimination of Hurry",
+      "author": "John Mark Comer",
+      "licence": "reference-only",
+      "year": 2019,
+      "url": null,
+      "notes": "In copyright. Pointer citations only."
+    },
+    {
+      "slug": "ortlund-gentle-and-lowly",
+      "title": "Gentle and Lowly",
+      "author": "Dane Ortlund",
+      "licence": "reference-only",
+      "year": 2020,
+      "url": null,
+      "notes": "In copyright. Pointer citations only."
+    },
+    {
+      "slug": "fee-stuart-how-to-read-the-bible",
+      "title": "How to Read the Bible for All Its Worth",
+      "author": "Gordon D. Fee and Douglas Stuart",
+      "licence": "reference-only",
+      "year": 1981,
+      "url": null,
+      "notes": "In copyright; the fourth edition is 2014. Pointer citations only."
+    },
+    {
+      "slug": "miller-a-praying-life",
+      "title": "A Praying Life",
+      "author": "Paul E. Miller",
+      "licence": "reference-only",
+      "year": 2009,
+      "url": null,
+      "notes": "In copyright. Pointer citations only."
+    },
+    {
+      "slug": "foster-celebration-of-discipline",
+      "title": "Celebration of Discipline",
+      "author": "Richard J. Foster",
+      "licence": "reference-only",
+      "year": 1978,
+      "url": null,
+      "notes": "In copyright. Pointer citations only."
+    }
+  ]
+}
