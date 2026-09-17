@@ -51,6 +51,8 @@ test.describe("sync nudge", () => {
     await page.getByRole("button", { name: "Not now" }).click();
     await expect(page.getByText("Want this on your other devices?")).toHaveCount(0);
 
+    // Let the IndexedDB write land before navigating away.
+    await page.waitForTimeout(500);
     await page.reload();
     await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
     await expect(page.getByText("Your saved prayers.")).toBeVisible();

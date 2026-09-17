@@ -35,9 +35,9 @@ export default function SyncNudge() {
 
   if (!show) return null;
 
-  const dismiss = () => {
-    setShow(false);
-    void kvSet(KV.nudgeDismissed, "1");
+  const dismiss = async () => {
+    setShow(false); // optimistic
+    await kvSet(KV.nudgeDismissed, "1");
   };
 
   return (
@@ -61,7 +61,7 @@ export default function SyncNudge() {
         </Link>
         <button
           type="button"
-          onClick={dismiss}
+          onClick={() => void dismiss()}
           className="cursor-pointer rounded-xl border-none bg-transparent px-3 py-2.5 text-[15px] text-warmgray hover:text-walnut"
         >
           Not now
