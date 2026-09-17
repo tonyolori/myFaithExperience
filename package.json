@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run check:content && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -14,6 +14,8 @@
     "test:live": "vitest run --config vitest.live.config.mts",
     "test:e2e": "playwright test",
     "ingest": "tsx scripts/ingest.ts",
+    "authoring": "tsx scripts/authoring.ts",
+    "check:content": "node scripts/check-reviewed.mjs",
     "embed:install": "npm install --no-save --no-audit --no-fund @huggingface/transformers@4.3.0",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
