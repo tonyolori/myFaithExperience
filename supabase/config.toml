@@ -245,6 +245,16 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
+# Sign-in links use the token_hash flow so they work when opened on a different
+# device from the one that requested them (the default PKCE links do not).
+[auth.email.template.magic_link]
+subject = "Your Rooted sign-in link"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.confirmation]
+subject = "Welcome to Rooted — confirm your email"
+content_path = "./supabase/templates/confirmation.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"
@@ -434,8 +444,8 @@ enabled = true
 # Per-remote overrides, applied with `supabase config push` (CI) — never click-edited.
 # ---------------------------------------------------------------------------
 [remotes.production]
-# Supabase project ref of the EU (Ireland, eu-west-1) project.
-project_id = "env(SUPABASE_PROJECT_REF)"
+# Supabase project ref of the EU (Ireland, eu-west-1) project. Not a secret.
+project_id = "your-project-ref"
 
 [remotes.production.auth]
 site_url = "https://rooted.ie"

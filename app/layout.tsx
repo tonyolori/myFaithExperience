@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Karla, Gelasio } from "next/font/google";
 import GuestInit from "@/components/GuestInit";
+import SyncBootstrap from "@/components/auth/SyncBootstrap";
 import "./globals.css";
 
 const karla = Karla({
@@ -38,6 +39,7 @@ export default function RootLayout({
     <html lang="en" className={`${karla.variable} ${gelasio.variable}`}>
       <body>
         <GuestInit />
+        <SyncBootstrap />
         {children}
       </body>
     </html>

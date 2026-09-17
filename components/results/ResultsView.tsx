@@ -7,8 +7,9 @@ import SiteFooter from "@/components/SiteFooter";
 import ProfileBars from "@/components/results/ProfileBars";
 import FocusCard from "@/components/results/FocusCard";
 import PrayerCard from "@/components/prayers/PrayerCard";
+import SyncNudge from "@/components/auth/SyncNudge";
 import { AREAS, QUESTION_COUNT } from "@/lib/assessment/questions";
-import { scoreAssessment } from "@/lib/assessment/score";
+import { resultFromRow } from "@/lib/store/derived";
 import type { ScoreResult } from "@/lib/assessment/types";
 import type { Prayer } from "@/lib/content/prayers";
 import {
@@ -37,7 +38,7 @@ export default function ResultsView({
     (async () => {
       const done = await assessmentStore.latest();
       if (done) {
-        setState({ status: "ready", result: scoreAssessment(done.answers) });
+        setState({ status: "ready", result: resultFromRow(done) });
         return;
       }
       const open = await assessmentStore.inProgress();
@@ -192,7 +193,11 @@ function Results({
         </>
       )}
 
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-10">
+        <SyncNudge />
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
         <Link href="/journey" className="text-[15px] text-warmgray">
           See this on My journey
         </Link>

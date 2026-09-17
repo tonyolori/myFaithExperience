@@ -9,10 +9,12 @@ import {
 } from "@tabler/icons-react";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
+import SyncNudge from "@/components/auth/SyncNudge";
+import { firstName, useSession } from "@/lib/auth/session";
 import ProfileBars from "@/components/results/ProfileBars";
 import FocusCard from "@/components/results/FocusCard";
 import { AREAS, QUESTION_COUNT } from "@/lib/assessment/questions";
-import { scoreAssessment } from "@/lib/assessment/score";
+import { resultFromRow } from "@/lib/store/derived";
 import type { AreaId, ScoreResult } from "@/lib/assessment/types";
 import type { Prayer } from "@/lib/content/prayers";
 import { topicName } from "@/lib/content/topics";
@@ -21,8 +23,9 @@ import { ACCENTS, accentAt, accentForScore, type Accent } from "@/lib/ui/accents
 import * as assessmentStore from "@/lib/store/assessment";
 import * as bookmarkStore from "@/lib/store/bookmarks";
 import * as bookStore from "@/lib/store/books";
+import * as prayerStore from "@/lib/store/generatedPrayers";
 import { thisWeek, type WeekDay } from "@/lib/store/activity";
-import type { BookRow } from "@/lib/store/db";
+import type { BookRow, GeneratedPrayerRow } from "@/lib/store/db";
 
 export interface BookPick {
   slug: string;
@@ -61,17 +64,21 @@ export default function JourneyView({
   const [inProgress, setInProgress] = useState<number | null>(null);
   const [savedPrayers, setSavedPrayers] = useState<PrayerLite[]>([]);
   const [savedBooks, setSavedBooks] = useState<BookRow[]>([]);
+  const [personal, setPersonal] = useState<GeneratedPrayerRow[]>([]);
   const [week, setWeek] = useState<WeekDay[]>([]);
+  const user = useSession((s) => s.user);
+  const name = firstName(user?.name);
 
   const refresh = useCallback(async () => {
-    const [done, open, bookmarks, books, days] = await Promise.all([
+    const [done, open, bookmarks, books, days, personalRows] = await Promise.all([
       assessmentStore.latest(),
       assessmentStore.inProgress(),
       bookmarkStore.list(),
       bookStore.listSaved(),
       thisWeek(),
+      prayerStore.list(),
     ]);
-    setResult(done ? scoreAssessment(done.answers) : null);
+    setResult(done ? resultFromRow(done) : null);
     setInProgress(open ? Object.keys(open.answers).length : null);
     const bySlug = new Map(prayers.map((p) => [p.slug, p]));
     setSavedPrayers(
@@ -80,6 +87,7 @@ export default function JourneyView({
         .filter((p): p is PrayerLite => Boolean(p)),
     );
     setSavedBooks(books);
+    setPersonal(personalRows);
     setWeek(days);
     setLoaded(true);
   }, [prayers]);
@@ -106,7 +114,7 @@ export default function JourneyView({
       <section className="px-page pt-[clamp(48px,7vw,80px)] pb-[clamp(28px,4vw,40px)]">
         <div className="mx-auto max-w-[1180px]">
           <h1 className="font-serif text-[clamp(32px,4.6vw,50px)] leading-[1.16] tracking-[-0.02em] font-normal">
-            Welcome back.
+            Welcome back{name ? `, ${name}` : ""}.
           </h1>
           <p className="mt-4 text-[clamp(17px,2vw,19px)] leading-relaxed text-warmgray">
             Here&rsquo;s where you are in your journey.
@@ -199,6 +207,8 @@ export default function JourneyView({
               </div>
             )}
 
+            {loaded && <SyncNudge />}
+
             {/* Picked for you */}
             <div>
               <h2 className="mb-2 font-serif text-[clamp(25px,3.2vw,34px)] font-normal">
@@ -244,6 +254,7 @@ export default function JourneyView({
                               title: b.title,
                               author: b.author,
                               savedAt: Date.now(),
+                              updatedAt: Date.now(),
                               done: false,
                               progress: 0,
                             },
@@ -415,6 +426,49 @@ export default function JourneyView({
                 </div>
               )}
             </div>
+            {/* Personal prayers */}
+            {personal.length > 0 && (
+              <div>
+                <h2 className="mb-5 font-serif text-[clamp(25px,3.2vw,34px)] font-normal">
+                  Your personal prayers.
+                </h2>
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[18px]">
+                  {personal.map((p, i) => {
+                    const a = ACCENTS[accentAt(i + 1)];
+                    return (
+                      <article
+                        key={p.id}
+                        className={`flex flex-col gap-[11px] rounded-xl hairline border-parchment ${a.bg} p-[22px]`}
+                      >
+                        <span
+                          className={`self-start rounded-xl bg-white px-[11px] py-[5px] text-[13px] ${a.ink}`}
+                        >
+                          Written for you
+                        </span>
+                        <p className="font-serif text-base italic leading-relaxed text-walnut">
+                          {p.prayerText}
+                        </p>
+                        {p.scriptureRefs.length > 0 && (
+                          <p className="text-[13px] text-amber-ink">
+                            {p.scriptureRefs.join(" · ")}
+                          </p>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPersonal((s) => s.filter((x) => x.id !== p.id)); // optimistic
+                            void prayerStore.remove(p.id).then(refresh);
+                          }}
+                          className="self-start cursor-pointer border-none bg-transparent p-0 text-[13px] text-warmgray hover:text-walnut"
+                        >
+                          Remove
+                        </button>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Aside */}

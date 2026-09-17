@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { IconLeaf } from "@tabler/icons-react";
+import AuthMenu from "@/components/auth/AuthMenu";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -49,12 +50,7 @@ export default function SiteNav({
       {actions ??
         (variant === "default" ? (
           <div className="flex items-center gap-2.5">
-            <Link
-              href="/journey"
-              className="rounded-xl px-3.5 py-2.5 text-[15px] text-warmgray hover:bg-linen hover:text-walnut"
-            >
-              Sign in
-            </Link>
+            <AuthMenu />
             <Link
               href="/assessment"
               className="rounded-xl bg-primary px-5 py-[11px] text-[15px] font-medium text-white hover:bg-primary-hover"
