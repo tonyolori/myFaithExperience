@@ -12,12 +12,18 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.126.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.116.0",
     "@tabler/icons-react": "^3.46.0",
+    "@upstash/ratelimit": "^2.1.0",
+    "@upstash/redis": "^1.38.4",
     "dexie": "^4.4.6",
     "gray-matter": "^4.0.3",
     "next": "15.5.25",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "zod": "^4.6.5",
     "zustand": "^5.0.15"
   },
   "devDependencies": {
@@ -35,6 +41,7 @@
     "eslint-config-next": "15.5.25",
     "fake-indexeddb": "^6.2.5",
     "jsdom": "^30.0.1",
+    "supabase": "^2.117.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.0.1"
