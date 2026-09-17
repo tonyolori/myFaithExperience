@@ -9,9 +9,11 @@ export interface BookInput {
 
 export async function save(book: BookInput): Promise<void> {
   try {
+    const now = Date.now();
     const row: BookRow = {
       ...book,
-      savedAt: Date.now(),
+      savedAt: now,
+      updatedAt: now,
       done: false,
       progress: 0,
     };
@@ -27,7 +29,7 @@ export async function toggleDone(slug: string): Promise<void> {
   try {
     const row = await db.books.get(slug);
     if (!row) return;
-    const next = { ...row, done: !row.done };
+    const next = { ...row, done: !row.done, updatedAt: Date.now() };
     await db.books.put(next);
     await enqueue("books", "put", slug, next);
     void markToday();
@@ -58,6 +60,7 @@ export async function setProgress(
       ...row,
       progress: Math.min(1, Math.max(0, progress)),
       progressLabel: progressLabel ?? row.progressLabel,
+      updatedAt: Date.now(),
     };
     await db.books.put(next);
     await enqueue("books", "put", slug, next);

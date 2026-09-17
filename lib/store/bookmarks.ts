@@ -10,7 +10,8 @@ export async function toggle(slug: string): Promise<boolean> {
       await enqueue("bookmarks", "delete", slug);
       return false;
     }
-    const row: BookmarkRow = { slug, createdAt: Date.now() };
+    const now = Date.now();
+    const row: BookmarkRow = { slug, createdAt: now, updatedAt: now };
     await db.bookmarks.put(row);
     await enqueue("bookmarks", "put", slug, row);
     void markToday();

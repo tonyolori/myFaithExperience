@@ -17,7 +17,8 @@ export async function markToday(): Promise<void> {
     const day = dayKey();
     const existing = await db.activity.get(day);
     if (existing) return;
-    const row = { day, createdAt: Date.now() };
+    const now = Date.now();
+    const row = { day, createdAt: now, updatedAt: now };
     await db.activity.put(row);
     await enqueue("activity", "put", day, row);
   } catch {

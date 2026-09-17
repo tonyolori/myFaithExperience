@@ -31,6 +31,7 @@ describe("prayer bookmarking without an account", () => {
     await db.bookmarks.put({
       slug: "a-prayer-for-anxious-nights",
       createdAt: Date.now(),
+      updatedAt: Date.now(),
     });
     render(<SaveButton slug="a-prayer-for-anxious-nights" accent="sage" />);
     const button = screen.getByRole("button", { name: /save/i });

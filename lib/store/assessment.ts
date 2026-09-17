@@ -1,16 +1,15 @@
 import { db, enqueue, type AssessmentRow } from "./db";
 import type { Answer, AnswerMap } from "@/lib/assessment/types";
+import { deriveResults } from "./derived";
 import { getGuestId } from "./guest";
+import { uuid } from "./ids";
 import { markToday } from "./activity";
 
-function newId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
-  }
-  return `a-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-}
-
-/** The most recent unfinished attempt, if any. */
+/**
+ * The most recent unfinished attempt, if any. (Attempts from another device
+ * only arrive here with their answers — see pullAll — so anything in this
+ * table is resumable.)
+ */
 export async function inProgress(): Promise<AssessmentRow | null> {
   try {
     const rows = await db.assessments
@@ -43,7 +42,7 @@ export async function start(): Promise<AssessmentRow> {
   if (existing) return existing;
   const now = Date.now();
   const row: AssessmentRow = {
-    id: newId(),
+    id: uuid(),
     version: 1,
     startedAt: now,
     updatedAt: now,
@@ -94,12 +93,21 @@ export async function goto(id: string, idx: number): Promise<void> {
   }
 }
 
+/**
+ * Mark the attempt complete and store its derived results (scores, levels,
+ * focus areas, tags). The derived fields are what sync by default.
+ */
 export async function complete(id: string): Promise<void> {
   try {
     const row = await db.assessments.get(id);
     if (!row) return;
     const now = Date.now();
-    const next = { ...row, completedAt: now, updatedAt: now };
+    const next: AssessmentRow = {
+      ...row,
+      ...deriveResults(row.answers),
+      completedAt: now,
+      updatedAt: now,
+    };
     await db.assessments.put(next);
     await enqueue("assessments", "put", id, next);
     void markToday();
