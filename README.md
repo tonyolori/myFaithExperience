@@ -42,7 +42,9 @@ shows `pullAll()` bringing an account's data down.
 
 ### Personal prayers (`POST /api/prayer`)
 
-Needs `ANTHROPIC_API_KEY`. For local development the `.env.example` Turnstile
+Needs `AI_PROVIDER` and that provider's key (`DEEPSEEK_API_KEY` by default;
+`ANTHROPIC_API_KEY` for `AI_PROVIDER=anthropic`), see
+[`docs/ai-providers.md`](docs/ai-providers.md). For local development the `.env.example` Turnstile
 keys are Cloudflare's published always-pass test pair, and an in-memory rate
 limiter is used when Upstash isn't configured. **In production Upstash is
 required**: without it the route refuses every request rather than run
@@ -54,6 +56,7 @@ Tests:
 npm test                     # unit + component (Vitest, fake IndexedDB, in-memory server)
 npm run test:integration     # RLS, consent, LWW, export, delete — against a running local stack
 npm run test:e2e             # Playwright; builds and serves on :3100
+npm run test:live            # voice + crisis path against the real model provider(s); needs a key
 npm run typecheck && npm run lint
 ```
 
@@ -169,10 +172,14 @@ of the client.
 ## Personal prayers
 
 The "Want a prayer written for your situation?" box on `/prayers` posts to
-`POST /api/prayer`, which calls Claude Haiku (`claude-haiku-4-5`) with the
-Rooted-voice system prompt in [`lib/prayer/generate.ts`](lib/prayer/generate.ts)
-and returns `{ prayer, references[], showCrisisResources }` as structured
-output.
+`POST /api/prayer`, which asks the configured model provider for a prayer
+through `complete()` in [`lib/ai/`](lib/ai/) (DeepSeek by default, Anthropic
+as a one-variable switch; see [`docs/ai-providers.md`](docs/ai-providers.md))
+with the Rooted-voice system prompt in
+[`content/voice/system-prompt.md`](content/voice/system-prompt.md), and
+returns `{ prayer, references[], showCrisisResources }`. The model answers
+with a small JSON object that [`lib/prayer/generate.ts`](lib/prayer/generate.ts)
+parses and tidies (any markdown the model reaches for is stripped).
 
 - **What you write is not kept.** The request body is validated, sent to the
   model, and dropped. It is never written to the database, never logged, and
@@ -194,14 +201,15 @@ output.
   (error log + optional `ALERT_WEBHOOK_URL`). Guests may use the feature —
   there is no sign-in wall. Input is capped at 1,000 characters.
 
-**Expected cost per call** on Haiku 4.5 ($1 / 1M input tokens, $5 / 1M
-output): roughly 600–850 input tokens (system prompt + up to 1,000 characters
-of input + the output schema) and about 200–250 output tokens, so
-**≈ $0.002 per prayer** — about a fifth of a cent. At the default daily cap
-that bounds spend at about **$1/day, ~$30/month**. Set a monthly spend alert
-in the Anthropic console (Settings → Limits → usage notifications) at
-whatever headroom you're comfortable with; the cap here is the hard stop,
-the console alert is the early warning.
+**Expected cost per call** on `deepseek-flash` (peak rates: $0.30 / 1M
+uncached input tokens, $0.006 / 1M cached, $1.20 / 1M output): about 300
+uncached input tokens (the person's text), about 1,300 cached tokens (the
+system prompt, which is byte-stable so DeepSeek's automatic context cache
+hits) and about 200 output tokens, so **≈ $0.0004 per prayer**. At the
+default daily cap that bounds spend at about **$0.20/day, ~$6/month**. On
+the Anthropic fallback (Haiku 4.5) it is about $0.002 per prayer, ~$30/month
+at the cap. Set a spend alert in whichever vendor console is live; the cap
+here is the hard stop, the console alert is the early warning.
 
 ## Security headers
 
