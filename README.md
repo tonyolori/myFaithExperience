@@ -210,7 +210,9 @@ parses and tidies (any markdown the model reaches for is stripped).
   names only ([`lib/server/safeLog.ts`](lib/server/safeLog.ts)), and a test
   asserts the input appears in no log line even when the model call throws.
   A prayer is stored only if the user taps **Save this prayer**, and then it
-  is the prayer text and references alone.
+  is the prayer text and references alone. The one other way it is kept is
+  feedback with "Include what I wrote and the prayer" switched on (see
+  [Feedback](#feedback)).
 - **Crisis language** (self-harm, suicidal ideation, abuse, immediate danger)
   is detected deterministically in [`lib/prayer/crisis.ts`](lib/prayer/crisis.ts)
   and by the model. Either sets `showCrisisResources: true`; the client then
@@ -262,9 +264,58 @@ checked before launch.
 - **What already fits:** explicit, unticked-by-default consent for raw
   answers, enforced by the database; export and delete on `/account`; no
   message text in logs; crisis messages handled without storing them.
+- **Feedback** is anonymous (no user id, guest id, email or IP), write-only
+  from the site, and holds what someone wrote to the model only if they
+  switched sharing on for that note. That switch is the explicit consent the
+  NDPA asks for. The database refuses content without it. Decide how long
+  to keep feedback and say so in the privacy notice; nothing deletes it yet.
 - **Registration.** Organisations processing enough Nigerians' data must
   register with the NDPC as a data controller of major importance and file
   compliance audits. Check the current thresholds in the GAID before launch.
+
+## Feedback
+
+People can send feedback in two places:
+
+- **About the site**: `/feedback`, linked from the footer. A category
+  (something isn't working, an idea, wording or content, something else) and
+  a message.
+- **About something the AI wrote**: under every generated prayer,
+  [`components/feedback/AiFeedback.tsx`](components/feedback/AiFeedback.tsx)
+  asks "Was this prayer helpful?". *Helpful* sends a rating alone. *Not quite
+  right* opens a short form: specific issues to tick, an optional note, and a
+  switch, **off by default**, to include what they wrote and the prayer. With
+  it off, only the ticks and the note are sent. With it on, the request, the
+  prayer and its references go too, and the form shows exactly what will be
+  sent. The component takes `kind="answer"` and a `contentRef` (the question
+  slug) for drafted answers once they are on the site, with its own list of
+  issues in [`lib/feedback/options.ts`](lib/feedback/options.ts).
+
+Both post to `POST /api/feedback`
+([`lib/feedback/handler.ts`](lib/feedback/handler.ts)): validated, limited to
+10 notes per IP per hour through the same Upstash database as prayers (it
+refuses in production without Upstash), never logged, and stored in
+`public.feedback`. That table is anonymous and **write-only**: the site's key
+may insert and nothing else. Read it in the Supabase dashboard
+(Table Editor → `feedback`, or SQL). A check constraint refuses
+`request_text`/`response_text` unless `include_content` is true, so the
+server drops content when sharing is off and the database refuses it too.
+
+Useful queries:
+
+```sql
+-- How prayers are landing, by day
+select date_trunc('day', created_at) as day, rating, count(*)
+from feedback where kind = 'prayer' group by 1, 2 order by 1 desc;
+
+-- Which problems come up most
+select unnest(issues) as issue, count(*) from feedback
+where kind = 'prayer' group by 1 order by 2 desc;
+
+-- Notes people chose to share in full
+select created_at, issues, message, request_text, response_text, scripture_refs
+from feedback where include_content order by created_at desc;
+```
 
 ## Security headers
 

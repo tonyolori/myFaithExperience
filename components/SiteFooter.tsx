@@ -24,6 +24,9 @@ export default function SiteFooter() {
         <Link href="/journey" className="text-warmgray hover:text-walnut">
           My journey
         </Link>
+        <Link href="/feedback" className="text-warmgray hover:text-walnut">
+          Send feedback
+        </Link>
       </div>
       <span className="text-[15px] text-warmgray">
         Grow where you&rsquo;re planted.

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { IconBookmark, IconBookmarkFilled } from "@tabler/icons-react";
 import Toast from "@/components/Toast";
+import AiFeedback from "@/components/feedback/AiFeedback";
 import CrisisResources from "./CrisisResources";
 import Turnstile, { type TurnstileHandle } from "./Turnstile";
 import { useToast } from "@/lib/state/toast";
@@ -156,8 +157,18 @@ export default function AskForPrayerBox() {
                   <Link href="/journey" className="text-lavender-ink">
                     My journey
                   </Link>
-                  . What you wrote is not kept.
+                  . What you wrote is not kept unless you choose to share it
+                  in feedback.
                 </span>
+              </div>
+              <div className="mt-5 hairline-t border-parchment pt-5">
+                <AiFeedback
+                  kind="prayer"
+                  request={text.trim()}
+                  response={result.prayer}
+                  references={result.references}
+                  page="/prayers"
+                />
               </div>
             </article>
             {result.showCrisisResources && <CrisisResources />}

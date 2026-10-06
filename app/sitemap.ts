@@ -4,7 +4,7 @@ import { TOPICS } from "@/lib/content/topics";
 import { SITE_URL } from "@/lib/seo/jsonld";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const statics = ["", "/assessment", "/prayers", "/ask", "/resources"].map(
+  const statics = ["", "/assessment", "/prayers", "/ask", "/resources", "/feedback"].map(
     (path) => ({
       url: `${SITE_URL}${path}`,
       changeFrequency: "weekly" as const,

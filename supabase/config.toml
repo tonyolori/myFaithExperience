@@ -453,11 +453,12 @@ enabled = true
 project_id = "env(SUPABASE_PROJECT_REF)"
 
 [remotes.production.auth]
-# The Vercel URL until a domain is chosen. The wildcard admits every URL Vercel
-# gives this project (the project alias and each deployment's own URL), with
-# any path and query, so /auth/callback?next=… is accepted from all of them.
-site_url = "https://my-faith-experience-tonys-projects-7b54fc66.vercel.app"
-additional_redirect_urls = ["https://my-faith-experience-tonys-projects-7b54fc66.vercel.app/**", "https://*-tonys-projects-7b54fc66.vercel.app/**"]
+# The public Vercel URL until a domain is chosen. The wildcards admit every
+# other URL Vercel gives this project (the team-scoped alias and each
+# deployment's own URL, which sit behind Vercel's login), with any path and
+# query, so /auth/callback?next=… is accepted from all of them.
+site_url = "https://my-faith-experience.vercel.app"
+additional_redirect_urls = ["https://my-faith-experience.vercel.app/**", "https://my-faith-experience-*-tonys-projects-7b54fc66.vercel.app/**", "https://my-faith-experience-tonys-projects-7b54fc66.vercel.app/**"]
 
 [remotes.production.auth.email.smtp]
 # Resend as custom SMTP: https://resend.com/docs/send-with-supabase-smtp

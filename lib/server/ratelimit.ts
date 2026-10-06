@@ -3,6 +3,8 @@ import { Redis } from "@upstash/redis";
 
 /** Per-client and per-IP allowance for /api/prayer; overridable via PRAYER_HOURLY_LIMIT. */
 export const PRAYERS_PER_HOUR = 5;
+/** Feedback notes per IP per hour: generous for people, a wall for scripts. */
+export const FEEDBACK_PER_HOUR = 10;
 /** Hard cap across all users per UTC day; overridable via PRAYER_DAILY_CAP. */
 export const DEFAULT_DAILY_CAP = 500;
 
@@ -17,6 +19,10 @@ export interface DailyResult {
   /** True on exactly the request that crossed the cap — fire the alert once. */
   crossed: boolean;
   count: number;
+}
+
+export interface FeedbackLimit {
+  perIp(ip: string): Promise<LimitResult>;
 }
 
 export interface PrayerLimits {
@@ -79,17 +85,35 @@ export function upstashLimits(
   };
 }
 
-/**
- * In-memory limits for local development and tests. Never used in
- * production: the route fails closed there when Upstash is missing.
- */
-export function memoryLimits(now: () => number = Date.now): PrayerLimits {
+/** Upstash-backed feedback limit; null when the REST credentials aren't configured. */
+export function upstashFeedbackLimit(
+  url = process.env.UPSTASH_REDIS_REST_URL,
+  token = process.env.UPSTASH_REDIS_REST_TOKEN,
+): FeedbackLimit | null {
+  if (!url || !token) return null;
+  const limiter = new Ratelimit({
+    redis: new Redis({ url, token }),
+    limiter: Ratelimit.slidingWindow(FEEDBACK_PER_HOUR, "1 h"),
+    prefix: "myfaithexperience:feedback:ip",
+    analytics: false,
+  });
+  return {
+    async perIp(ip) {
+      const r = await limiter.limit(ip);
+      return { success: r.success, reset: r.reset };
+    },
+  };
+}
+
+const HOUR = 3_600_000;
+
+/** A sliding one-hour window kept in memory, keyed by caller. */
+function memoryWindow(now: () => number) {
   const windows = new Map<string, number[]>();
-  const HOUR = 3_600_000;
-  const hit = (key: string): LimitResult => {
+  return (key: string, limit: number): LimitResult => {
     const t = now();
     const recent = (windows.get(key) ?? []).filter((x) => t - x < HOUR);
-    if (recent.length >= prayersPerHour()) {
+    if (recent.length >= limit) {
       windows.set(key, recent);
       return { success: false, reset: recent[0] + HOUR };
     }
@@ -97,6 +121,21 @@ export function memoryLimits(now: () => number = Date.now): PrayerLimits {
     windows.set(key, recent);
     return { success: true, reset: t + HOUR };
   };
+}
+
+/** In-memory feedback limit for local development and tests. */
+export function memoryFeedbackLimit(now: () => number = Date.now): FeedbackLimit {
+  const hit = memoryWindow(now);
+  return { perIp: async (ip) => hit(ip, FEEDBACK_PER_HOUR) };
+}
+
+/**
+ * In-memory limits for local development and tests. Never used in
+ * production: the route fails closed there when Upstash is missing.
+ */
+export function memoryLimits(now: () => number = Date.now): PrayerLimits {
+  const window = memoryWindow(now);
+  const hit = (key: string) => window(key, prayersPerHour());
   let day = "";
   let count = 0;
   return {
