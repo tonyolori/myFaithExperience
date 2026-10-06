@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { CORPUS_ADAPTERS } from "./corpus";
 import { LICENCE_TIERS } from "./types";
 
 /**
@@ -39,6 +40,16 @@ const ManifestSourceSchema = z
      * in practice for `licensed`: with nothing recorded, nothing may be quoted.
      */
     quoteMaxWords: z.number().int().positive().nullable().default(null),
+    /**
+     * Where `npm run corpus:fetch` downloads the text from, and which adapter
+     * cleans it. The adapter also checks the file's own rights statement
+     * against `licence` and refuses a mismatch.
+     */
+    fetch: z
+      .object({ adapter: z.enum(CORPUS_ADAPTERS), url: z.string().url() })
+      .strict()
+      .nullable()
+      .default(null),
   })
   .strict()
   .superRefine((source, ctx) => {
@@ -52,6 +63,12 @@ const ManifestSourceSchema = z
       ctx.addIssue({
         code: "custom",
         message: `${source.slug} is marked isScripture but is ${source.licence}. The live prayer route only reads public-domain scripture, so a copyrighted translation cannot be used here.`,
+      });
+    }
+    if (source.licence === "reference-only" && source.fetch) {
+      ctx.addIssue({
+        code: "custom",
+        message: `${source.slug} is reference-only, so it must not name a download: in-copyright books are never fetched.`,
       });
     }
     if (source.licence !== "reference-only" && !source.path) {

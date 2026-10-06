@@ -29,6 +29,14 @@ describe("normaliseBook", () => {
   });
 });
 
+describe("book codes", () => {
+  it("are read from files but never from what somebody typed", () => {
+    // "Mar 5" in a message is the fifth of March, not Mark 5.
+    expect(parseReferences("I have felt this way since Mar 5")).toEqual([]);
+    expect(parseReferences("PHI 4:6")).toEqual([]);
+  });
+});
+
 describe("parseReferences", () => {
   it("finds a reference with a verse range, including an en dash", () => {
     expect(parseReferences("I keep coming back to Philippians 4:6–7 at night")).toEqual([

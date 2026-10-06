@@ -5,7 +5,7 @@
  * few situations come round repeatedly and the answer (public-domain
  * scripture) is the same for everyone.
  *
- * It is in memory on purpose. Keys are a hash of the derived search terms,
+ * It is in memory on purpose. Keys are a hash of the references looked up,
  * never the message somebody typed, values are public-domain verses, and
  * nothing is written to disk or to Redis. The route's promise is that a
  * person's words are not logged or persisted; a cache that outlived the

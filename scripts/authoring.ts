@@ -108,6 +108,7 @@ async function drafting({ write }: { write: boolean }): Promise<void> {
 
   if (!result.citations.valid) say(`\nCitation problem: this draft ${result.citations.reason}.`);
   for (const violation of result.licence) say(`\nLicence problem (${violation.kind}): ${violation.detail}`);
+  for (const line of result.locations) say(`\nUngrounded detail: further reading gives a chapter or page nobody supplied: "${line}"`);
 
   if (!write) {
     say("\nNothing written (`ask`).");

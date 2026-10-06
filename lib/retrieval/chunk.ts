@@ -1,4 +1,4 @@
-import { formatRef, normaliseBook } from "./references";
+import { bookFromCode, formatRef, normaliseBook } from "./references";
 import { estimateTokens, normaliseWhitespace, sentences } from "./text";
 
 /**
@@ -50,8 +50,13 @@ export interface Block {
 
 const SETEXT_H1 = /^=+$/;
 const SETEXT_H2 = /^-{3,}$/;
-/** Plain-text books rarely use markdown; these are the headings they do use. */
-const PLAIN_CHAPTER = /^\s*(chapter|letter|book|part|psalm|conversation|meditation)\s+([\divxlcm]+)\b.*$/i;
+/**
+ * Plain-text books rarely use markdown; these are the headings they do use.
+ * Only consulted when a file has no markdown headings at all, and never for a
+ * scripture reference: in Spurgeon, "Psalm 100:2" under a reading is the
+ * text it is about, not a new chapter.
+ */
+const PLAIN_CHAPTER = /^\s*(chapter|letter|book|part|psalm|conversation|meditation)\s+([\divxlcm]+)\b(?!\s*[:.]\s*\d)/i;
 
 /**
  * Markdown and plain text into blocks. `#`/`##` (and their setext forms) open
@@ -61,6 +66,8 @@ const PLAIN_CHAPTER = /^\s*(chapter|letter|book|part|psalm|conversation|meditati
 export function toBlocks(input: string): Block[] {
   const text = normaliseWhitespace(input);
   const lines = text.split("\n");
+  // A file with real headings is trusted to have marked all of them.
+  const guessHeadings = !/^#{1,6}\s/m.test(text);
   const blocks: Block[] = [];
   let chapter: string | null = null;
   let section: string | null = null;
@@ -94,7 +101,7 @@ export function toBlocks(input: string): Block[] {
       continue;
     }
     if (!line.trim()) { flush(); continue; }
-    if (PLAIN_CHAPTER.test(line) && line.trim().length < 80) {
+    if (guessHeadings && PLAIN_CHAPTER.test(line) && line.trim().length < 80) {
       flush();
       chapter = line.trim();
       section = null;
@@ -122,6 +129,9 @@ export function chunkProse(input: string, options: ChunkOptions = {}): ChunkDraf
   const emit = () => {
     if (!current.length) return;
     const text = current.map((b) => b.text).join("\n\n");
+    // The citation is the heading path the chunk opens under: "First
+    // Conversation", "Book I, Chapter III", "Morning, January 1".
+    const ref = [current[0].chapter, current[0].section].filter(Boolean).join(", ") || null;
     chunks.push({
       ordinal: chunks.length,
       chapter: current[0].chapter,
@@ -130,7 +140,7 @@ export function chunkProse(input: string, options: ChunkOptions = {}): ChunkDraf
       chapterNum: null,
       verseStart: null,
       verseEnd: null,
-      ref: null,
+      ref,
       text,
       tokenCount: estimateTokens(text),
     });
@@ -169,15 +179,17 @@ function tail(blocks: Block[], budget: number): Block[] {
   }
   if (out.length) return out;
 
+  // Closing sentences instead, never more than the budget. A final sentence
+  // longer than the whole budget means no overlap for this boundary, which
+  // is better than a chunk that silently runs past its target.
   const last = blocks[blocks.length - 1];
   const carried: string[] = [];
   let carriedTokens = 0;
   for (const sentence of [...sentences(last.text)].reverse()) {
     const size = estimateTokens(sentence);
-    if (carriedTokens + size > budget && carried.length) break;
+    if (carriedTokens + size > budget) break;
     carried.unshift(sentence);
     carriedTokens += size;
-    if (carriedTokens >= budget) break;
   }
   const text = carried.join(" ").trim();
   return text ? [{ ...last, text, tokens: estimateTokens(text) }] : [];
@@ -196,7 +208,7 @@ function splitOversizedBlocks(blocks: Block[], target: number): Block[] {
       tokens = 0;
       if (text) out.push({ ...block, text, tokens: estimateTokens(text) });
     };
-    for (const sentence of sentences(block.text)) {
+    for (const sentence of sentences(block.text).flatMap((s) => splitRunOn(s, target))) {
       const size = estimateTokens(sentence);
       if (tokens && tokens + size > target) flush();
       buffer.push(sentence);
@@ -204,6 +216,28 @@ function splitOversizedBlocks(blocks: Block[], target: number): Block[] {
     }
     flush();
   }
+  return out;
+}
+
+/**
+ * The genuinely last resort: one "sentence" longer than a whole chunk — a
+ * list with no full stops, or a translator's four-hundred-word period. It is
+ * cut into runs of whole words, because a chunk longer than the embedder's
+ * window would otherwise be truncated without anyone being told.
+ */
+function splitRunOn(sentence: string, target: number): string[] {
+  if (estimateTokens(sentence) <= target) return [sentence];
+  const parts = sentence.split(/\s+/);
+  const out: string[] = [];
+  let run: string[] = [];
+  for (const word of parts) {
+    run.push(word);
+    if (estimateTokens(run.join(" ")) >= target) {
+      out.push(run.join(" "));
+      run = [];
+    }
+  }
+  if (run.length) out.push(run.join(" "));
   return out;
 }
 
@@ -240,8 +274,13 @@ export function parseVerses(input: string, fallbackBook?: string): { verses: Ver
     if (!line.trim()) continue;
     const match = VERSE_LINE.exec(line);
     if (match) {
-      const named = match[1] ? normaliseBook(match[1]) : null;
-      if (named) book = named;
+      if (match[1]) {
+        // A line that names its book is filed under that book or not at all.
+        // Carrying the previous book forward here would put Tobit's verses
+        // under Malachi. Following lines that name no book are skipped too,
+        // until a book we know appears.
+        book = normaliseBook(match[1]) ?? bookFromCode(match[1]);
+      }
       if (!book) { skipped++; continue; }
       verses.push({
         book,
@@ -252,7 +291,7 @@ export function parseVerses(input: string, fallbackBook?: string): { verses: Ver
       continue;
     }
     const heading = BOOK_HEADING.exec(line);
-    const named = heading ? normaliseBook(heading[1]) : null;
+    const named = heading ? normaliseBook(heading[1]) ?? bookFromCode(heading[1]) : null;
     if (named) { book = named; continue; }
     skipped++;
   }

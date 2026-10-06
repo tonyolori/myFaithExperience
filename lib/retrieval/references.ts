@@ -94,6 +94,44 @@ const BOOKS: string[][] = [
 
 export const CANONICAL_BOOKS: readonly string[] = BOOKS.map(([canonical]) => canonical);
 
+/**
+ * Three-letter book codes, as Bible files use them: USFM's (JHN, MRK, PHP)
+ * and the variants ebible.org's verse-per-line files use (JOH, MAR, PHI).
+ *
+ * These are for reading files only, deliberately kept out of the free-text
+ * parser below: "Mar 5" in somebody's message is far more likely to be the
+ * fifth of March than the fifth chapter of Mark.
+ */
+const BOOK_CODES: Record<string, string> = Object.fromEntries(
+  (
+    [
+      ["Genesis", "GEN"], ["Exodus", "EXO"], ["Leviticus", "LEV"], ["Numbers", "NUM"],
+      ["Deuteronomy", "DEU"], ["Joshua", "JOS"], ["Judges", "JDG"], ["Ruth", "RUT"],
+      ["1 Samuel", "1SA"], ["2 Samuel", "2SA"], ["1 Kings", "1KI"], ["2 Kings", "2KI"],
+      ["1 Chronicles", "1CH"], ["2 Chronicles", "2CH"], ["Ezra", "EZR"], ["Nehemiah", "NEH"],
+      ["Esther", "EST"], ["Job", "JOB"], ["Psalms", "PSA"], ["Proverbs", "PRO"],
+      ["Ecclesiastes", "ECC"], ["Song of Solomon", "SNG", "SOL"], ["Isaiah", "ISA"],
+      ["Jeremiah", "JER"], ["Lamentations", "LAM"], ["Ezekiel", "EZK", "EZE"], ["Daniel", "DAN"],
+      ["Hosea", "HOS"], ["Joel", "JOL", "JOE"], ["Amos", "AMO"], ["Obadiah", "OBA"],
+      ["Jonah", "JON"], ["Micah", "MIC"], ["Nahum", "NAM", "NAH"], ["Habakkuk", "HAB"],
+      ["Zephaniah", "ZEP"], ["Haggai", "HAG"], ["Zechariah", "ZEC"], ["Malachi", "MAL"],
+      ["Matthew", "MAT"], ["Mark", "MRK", "MAR"], ["Luke", "LUK"], ["John", "JHN", "JOH"],
+      ["Acts", "ACT"], ["Romans", "ROM"], ["1 Corinthians", "1CO"], ["2 Corinthians", "2CO"],
+      ["Galatians", "GAL"], ["Ephesians", "EPH"], ["Philippians", "PHP", "PHI"],
+      ["Colossians", "COL"], ["1 Thessalonians", "1TH"], ["2 Thessalonians", "2TH"],
+      ["1 Timothy", "1TI"], ["2 Timothy", "2TI"], ["Titus", "TIT"], ["Philemon", "PHM"],
+      ["Hebrews", "HEB"], ["James", "JAS", "JAM"], ["1 Peter", "1PE"], ["2 Peter", "2PE"],
+      ["1 John", "1JN", "1JO"], ["2 John", "2JN", "2JO"], ["3 John", "3JN", "3JO"],
+      ["Jude", "JUD"], ["Revelation", "REV"],
+    ] as string[][]
+  ).flatMap(([canonical, ...codes]) => codes.map((code) => [code, canonical])),
+);
+
+/** The canonical book for a file's book code, or null (including the deuterocanon). */
+export function bookFromCode(code: string): string | null {
+  return BOOK_CODES[code.trim().toUpperCase()] ?? null;
+}
+
 /** Alias (lower case, punctuation and spacing stripped) → canonical name. */
 const BY_ALIAS = new Map<string, string>();
 for (const [canonical, ...aliases] of BOOKS) {

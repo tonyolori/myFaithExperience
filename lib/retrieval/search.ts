@@ -26,6 +26,14 @@ import {
 export const RRF_K = 60;
 export const DEFAULT_CANDIDATES = 30;
 export const DEFAULT_LIMIT = 8;
+/**
+ * No one source may take more than this many places, while others have
+ * candidates. Spurgeon's *Morning and Evening* is 1,504 chunks of devotional
+ * prose about faith, doubt and prayer; uncapped, it filled all eight places
+ * for "Can someone have real doubts and still have faith?" and the Bible's
+ * "I believe; help my unbelief" never appeared.
+ */
+export const DEFAULT_MAX_PER_SOURCE = 3;
 
 interface ChunkRow {
   id: string;
@@ -85,6 +93,8 @@ export interface SearchOptions {
   client?: RpcClient;
   /** Injected so tests and the evals do not load a 2 GB model. */
   embedQuery?: (query: string) => Promise<number[]>;
+  /** Places any one source may take; see DEFAULT_MAX_PER_SOURCE. */
+  maxPerSource?: number;
 }
 
 /**
@@ -122,6 +132,37 @@ export function rrfFuse(
     (a, b) => b.score - a.score || bestRank(a) - bestRank(b) || a.id.localeCompare(b.id),
   );
   return options.limit ? fused.slice(0, options.limit) : fused;
+}
+
+/**
+ * The fused list, best first, with no source taking more than
+ * `maxPerSource` places. If the other sources run out of candidates, the
+ * places held back are filled from the capped source after all, still in
+ * score order: diversity is preferred, never forced at the cost of results.
+ */
+export function diversify(
+  chunks: RetrievedChunk[],
+  limit: number,
+  maxPerSource = DEFAULT_MAX_PER_SOURCE,
+): RetrievedChunk[] {
+  const picked: RetrievedChunk[] = [];
+  const heldBack: RetrievedChunk[] = [];
+  const perSource = new Map<string, number>();
+  for (const chunk of chunks) {
+    if (picked.length >= limit) break;
+    const taken = perSource.get(chunk.sourceId) ?? 0;
+    if (taken < maxPerSource) {
+      picked.push(chunk);
+      perSource.set(chunk.sourceId, taken + 1);
+    } else {
+      heldBack.push(chunk);
+    }
+  }
+  for (const chunk of heldBack) {
+    if (picked.length >= limit) break;
+    picked.push(chunk);
+  }
+  return picked;
 }
 
 function bestRank(chunk: RetrievedChunk): number {
@@ -171,13 +212,11 @@ export async function search(query: string, options: SearchOptions = {}): Promis
     }),
   ]);
 
-  return rrfFuse(
-    [
-      { name: "vector", chunks: vectorRows.map(toChunk) },
-      { name: "text", chunks: textRows.map(toChunk) },
-    ],
-    { limit: options.limit ?? DEFAULT_LIMIT },
-  );
+  const fused = rrfFuse([
+    { name: "vector", chunks: vectorRows.map(toChunk) },
+    { name: "text", chunks: textRows.map(toChunk) },
+  ]);
+  return diversify(fused, options.limit ?? DEFAULT_LIMIT, options.maxPerSource);
 }
 
 /** Full-text only, for the paths that must not pay for an embedding call. */

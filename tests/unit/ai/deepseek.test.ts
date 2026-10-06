@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEEPSEEK_DEFAULT_BASE_URL,
   DEEPSEEK_DEFAULT_MODELS,
+  THINKING_ALLOWANCE,
   createDeepSeekProvider,
 } from "@/lib/ai/providers/deepseek";
 import { deepseekCompletion, fakeTransport, json } from "../../fakes/fakeAiTransport";
@@ -61,6 +62,18 @@ describe("DeepSeek adapter: request body", () => {
     expect(t.calls[0].body.model).toBe(DEEPSEEK_DEFAULT_MODELS.fast);
     expect(t.calls[1].body.thinking).toBeUndefined();
     expect(t.calls[1].body.model).toBe(DEEPSEEK_DEFAULT_MODELS.quality);
+  });
+
+  it("adds room for reasoning on the quality tier, which counts against max_tokens", async () => {
+    const t = fakeTransport(() => json(200, deepseekCompletion("ok")));
+    const provider = createDeepSeekProvider({ apiKey: "sk-test", fetch: t.fetch });
+    const args = { system: "S", messages: [{ role: "user" as const, content: "hi" }], maxTokens: 2048 };
+    await provider.complete({ ...args, tier: "fast" });
+    await provider.complete({ ...args, tier: "quality" });
+    // fast: no thinking, so exactly what was asked for.
+    expect(t.calls[0].body.max_tokens).toBe(2048);
+    // quality: the answer budget, plus the reasoning allowance on top.
+    expect(t.calls[1].body.max_tokens).toBe(2048 + THINKING_ALLOWANCE);
   });
 
   it("omits temperature when the caller did not set one and defaults max_tokens", async () => {

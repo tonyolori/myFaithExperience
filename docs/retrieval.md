@@ -70,6 +70,25 @@ patent in the United Kingdom, which is where this site is read. The corpus
 uses the World English Bible, which its publisher dedicated to the public
 domain outright.
 
+## Building the corpus
+
+The texts are not in git. `npm run corpus:fetch` rebuilds `sources/` from the
+download each manifest entry records, and every adapter checks the file's own
+rights statement against the licence the manifest claims before writing
+anything:
+
+| Adapter | Source | What it checks | What it does to the layout |
+| --- | --- | --- | --- |
+| `gutenberg` | Project Gutenberg plain text | Refuses a file Gutenberg marks **COPYRIGHTED** when the manifest says public-domain | Keeps only the text between the START and END markers; capitalised headings become `#`/`##`/`###`; title pages and tables of contents are dropped |
+| `ccel` | CCEL's text export | Requires CCEL's own "Rights: Public Domain" | Drops metadata, navigation, link numbers, editorial notes and the URL list; column-zero lines become headings; each catechism question becomes its own heading |
+| `ebible-vpl` | ebible.org verse-per-line zip | Requires the translation's about file to say it is in the public domain | Keeps the 66 books and reports what it dropped (the WEB also ships the deuterocanon) |
+
+The checks exist because the obvious download is sometimes the wrong one.
+Project Gutenberg's #5657 *The Practice of the Presence of God* is a
+copyrighted 2002 edition, and nothing in the title says so. The public-domain
+1895 Revell translation is #13871. CCEL's `westminster3` is the Westminster
+Confession, not the Shorter Catechism, which is `westminster1`.
+
 ## Adding a source
 
 1. **Decide the licence tier first.** If it is in copyright, it is
@@ -78,8 +97,9 @@ domain outright.
    `format` is `verses` for a Bible and `prose` for everything else;
    `isScripture` marks a translation the prayer route may read, and requires
    `public-domain`.
-3. Put the text where the entry says. Plain text, Markdown, MDX and EPUB are
-   read; anything else in the folder is ignored.
+3. Put the text where the entry says, or give the entry a `fetch` block and
+   run `npm run corpus:fetch -- --source <slug>`. Plain text, Markdown, MDX
+   and EPUB are read; anything else in the folder is ignored.
 4. `npm run ingest -- --dry-run sources/<path>` to see how it chunks before
    spending anything on it.
 5. `npm run ingest -- sources/<path>`.
@@ -104,9 +124,13 @@ ends mid-sentence makes a citation that looks precise and is not.
   whole paragraphs from the end of the previous chunk; if even one paragraph
   is bigger than the overlap budget, its closing sentences are carried
   instead, so overlap can never inflate the next chunk.
-- A paragraph longer than a whole chunk is split at sentence ends. That is the
-  last resort, and it is the only place a chunk boundary is not a boundary the
-  author wrote.
+- A paragraph longer than a whole chunk is split at sentence ends, and a
+  single "sentence" longer than a chunk (a list, or a very long period) at
+  word boundaries. Those are the only places a chunk boundary is not one the
+  author wrote. Overlap never exceeds its budget, so no chunk exceeds its
+  target by more than the overlap.
+- A prose chunk's citation is the heading path it opens under: "First
+  Conversation", "Book I, Chapter III", "Morning, January 1".
 - Headings are read from Markdown (`#`, `##`, `###`), from setext underlines,
   and from the plain-text forms old books use ("Letter 4", "Chapter II"). EPUB
   headings become Markdown ones on the way in, so a book's own structure
@@ -196,6 +220,13 @@ their rankings.
 - Vector similarity (cosine, HNSW index), top 30.
 - Postgres full-text (`websearch_to_tsquery`, GIN index), top 30.
 - Fused with reciprocal rank fusion, `1/(60 + rank)`, returning the top 6–10.
+- No source takes more than three places while other sources have candidates.
+  Spurgeon's *Morning and Evening* is 1,504 chunks of devotional prose about
+  faith, doubt and prayer, and uncapped it filled every place for many
+  questions. Measured over the golden set's 30 answerable questions, the
+  right source reached the top 10 for 23 uncapped and 29 capped, and no
+  question got worse. If the other sources run out of candidates, the capped
+  source fills the remaining places.
 - Optional filters on licence and source. The default licence filter is the
   three quotable tiers, so nothing unquotable can reach a prompt.
 
@@ -211,19 +242,63 @@ dropped, de-duplicated, capped, and joined with `or`. Joining with spaces
 would mean AND, and a sentence's worth of words ANDed together matches
 nothing.
 
-### Scripture, and why it uses no embeddings
+### Scripture, and why it uses neither embeddings nor search
 
-`searchScripture()` is a separate path for the live prayer route:
+`searchScripture()` is a separate path for the live prayer route. It never
+searches. It decides which passages to offer, then looks each one up exactly
+by book, chapter and verse:
 
-- It restricts to sources marked `is_scripture` and `public-domain`.
-- Explicit references are parsed out of the text and resolved directly, then
-  ranked above everything else. "Philippians 4:6-7" is an address, not a
-  topic.
-- Everything else is Postgres full-text. No vector call, no model load, no
-  round trip.
+1. **References the person typed** come first. "Philippians 4:6-7" is an
+   address, not a topic.
+2. **Situations.** `content/scripture/themes.json` maps eleven common
+   situations, including grief, anxiety, fear, shame, loneliness, illness,
+   exhaustion, doubt, work and money, anger and being hurt, and decisions, to
+   three to five well-known passages each. Each situation has a list of
+   trigger words. The one or two situations a message most clearly describes
+   contribute their passages in turn.
+3. **Crisis.** When the route's crisis detection fires, or despair words
+   appear, only the safety passages are offered, instead of every situation.
+   A verse about forgiving each other is the wrong thing to hand someone who
+   is being hurt at home.
+4. **Anything else** gets a gentle default set.
 
-The Bible is small and lexically rich, so keyword search works well on it, and
-this keeps an API dependency and a model load off the request path entirely.
+At most five references are looked up. Each passage is cut to exactly the
+verses asked for: a request for Psalm 34:18 offers verse 18, not the five
+verses its chunk happens to hold, and Philippians 4:6-7 is put back together
+across the chunk boundary between its two verses.
+
+This replaced full-text search, which was tried first and measured against
+the ingested Bible. It matched words rather than situations. "Grief comes in
+waves" brought back genealogies (every "died") and Exodus's wave offering, and
+"a job interview" brought back the book of Job. Vector search would have
+fixed that, but it needs an embedding per request, and DeepSeek has no
+embeddings endpoint. The map is predictable, costs nothing per request, and
+is content that can be read and edited.
+
+Editing the map: change `content/scripture/themes.json`, then
+
+```
+npm run search -- --check-themes          # every reference resolves in the corpus
+npm run search -- --check-themes --text   # ...and prints each passage, to proofread
+npm test                                  # the map is validated; a malformed reference fails
+```
+
+Triggers are lower-case words or phrases, and a trailing `*` matches any
+ending. Apostrophes are dropped before matching, so a bare trigger like `ill`
+would also match "I'll": use a phrase such as `fell ill` instead.
+
+## Looking at retrieval on its own
+
+```
+npm run search -- "Is it okay to doubt God?"             # what a draft would be written from
+npm run search -- --scripture "I can't sleep for worry"   # what the prayer route would offer
+```
+
+No model call and no key. For a question, it shows each passage's source,
+licence and where it ranked in the vector and full-text lists. For
+scripture, it shows the references typed, the situations recognised and
+exactly what was looked up. A draft or a prayer cannot be better than its
+passages, so this is the first place to look.
 
 ## Authoring
 
@@ -271,9 +346,10 @@ rather than "build failed".
 
 `POST /api/prayer` calls `searchScripture()` on the person's text, passes the
 passages into the prompt, and tells the model to cite only those.
-`parsePrayer()` then drops any reference the passages do not support, so the
-guarantee does not depend on the model having listened. Citing verse 7 of a
-retrieved 4:6-7 passage is kept; a neighbouring verse is not.
+`parsePrayer()` then drops any reference that does not fall entirely inside a
+passage the model was shown, so the guarantee does not depend on the model
+having listened. Citing verse 7 of an offered 4:6-7 is kept; 4:6-9, the whole
+chapter or a neighbouring verse is not.
 
 Retrieval is an improvement to the prayer, not a precondition for one. If the
 corpus is unreachable the route still answers, with no references rather than
@@ -284,10 +360,11 @@ invented ones, and logs the event and the error's name.
 The route's promise is that what somebody types is never logged or persisted,
 and retrieval does not weaken it:
 
-- What leaves the process is a capped list of stopword-stripped search terms
-  and any parsed references — never the message.
-- Results are cached in memory for ten minutes under a **hash** of those
-  terms. Nothing is written to disk or to Redis, so nothing outlives the
+- What leaves the process is a list of at most five scripture references —
+  never the message, and no words from it. The list does reveal the
+  situation, since grief passages imply grief, but nothing more.
+- Results are cached in memory for ten minutes under a **hash** of that
+  list. Nothing is written to disk or to Redis, so nothing outlives the
   process, and the values are public-domain scripture that is the same for
   everyone.
 - The lookup uses the anon key and one `SECURITY DEFINER` function,
@@ -295,16 +372,19 @@ and retrieval does not weaken it:
   The web app still has no service-role key.
 
 One thing to configure rather than assume: a database can log the statements
-it runs. The search terms are a derived form of what somebody typed, so
-`log_statement` and `log_min_duration_statement` on the corpus project must
-not be set to capture them. Supabase's defaults do not, but it is worth
-checking before any change to logging.
+it runs, and Supabase's Postgres is set to log bind parameters in full
+whenever it logs a statement (`log_parameter_max_length = -1`). The
+references reveal a person's situation, so `log_statement` should stay at
+`ddl` or `none` and `log_min_duration_statement` at `-1` on any project the
+site reads scripture from. Those are the defaults, and with them nothing is
+logged. `pg_stat_statements` keeps the query shape with `$1` placeholders,
+not the values; that was checked against the local stack.
 
 ## Evals
 
 ```
 npm run eval                      # the whole golden set
-npm run eval -- --case doubt-okay # one case
+npm run eval -- --case doubt-and-faith # one case
 npm run eval -- --no-judge        # skip the second model call
 npm run eval -- --strict          # soft thresholds fail too
 ```
@@ -384,13 +464,25 @@ can read it.
 
 ## Known gaps
 
-- **The corpus is not in git.** `sources/` holds a manifest and nothing else
-  until someone puts the texts there. Until then every eval case is skipped
-  and the prayer route finds no scripture, both of which are reported rather
-  than hidden.
+- **The corpus is not in git.** `npm run corpus:fetch` rebuilds it from the
+  downloads in the manifest; until it has been run and ingested against a
+  database, every eval case is skipped and the prayer route finds no
+  scripture, both of which are reported rather than hidden.
 - **Nothing renders `content/questions/` yet.** The authoring tool writes the
   files and the build gate protects them; the public page for them is a
   separate piece of work.
+- **The situation map reads words, not meaning.** "I'm not afraid any more"
+  still matches fear, and a situation nobody wrote triggers for gets the
+  default passages. Both fail safe, because the model may cite nothing that
+  doesn't fit, but the map improves as triggers are added for what people
+  actually write.
+- **Further reading can name a book but not a place in it.** The brief's
+  example pointer was "chapter 3 of *The Reason for God*", but nothing gives
+  the model a table of contents, so any chapter it names comes from memory.
+  The first live draft did exactly that. The prompt now forbids chapter,
+  section and page numbers, and a draft that gives one is invalid and fails
+  the eval's citation threshold. Chapter-level pointers need the contents of
+  each in-copyright book recorded in the manifest first.
 - **Paraphrase is not detectable.** The licence checks catch quotation, word
   for word. An answer that reproduces an in-copyright argument in its own
   words would pass them. The prompt forbids it and the eval's citation-support

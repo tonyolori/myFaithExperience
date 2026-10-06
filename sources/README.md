@@ -6,6 +6,14 @@ The texts themselves are not in git: they are large, and some of them are
 licensed to us rather than to whoever clones this repository. `.gitignore`
 keeps everything in this folder out except this file and `manifest.json`.
 
+## Rebuilding it
+
+    npm run corpus:fetch       # downloads every source with a `fetch` block
+    npm run ingest -- --all    # chunk, embed, store
+
+`corpus:fetch` checks each file's own rights statement against the licence in
+the manifest and refuses a mismatch. See docs/retrieval.md for why.
+
 ## Adding a source
 
 1. Work out the licence tier first, not last. `public-domain`, `licensed` and

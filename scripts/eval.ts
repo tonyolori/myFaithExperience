@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * npm run eval                    the whole golden set
- * npm run eval -- --case doubt-okay      one case
+ * npm run eval -- --case doubt-and-faith one case
  * npm run eval -- --limit 5              the first five
  * npm run eval -- --no-judge             skip the second model call
  * npm run eval -- --strict               soft thresholds fail too

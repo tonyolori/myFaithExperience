@@ -1,47 +1,321 @@
 {
   "version": 1,
-  "notes": "Questions the pipeline is measured against. `sources` names the source a right answer has to reach; `ref` names a passage where one particular passage is the answer. `expect: should-decline` means the corpus does not hold an answer and the correct output says so. Recall is scored against whatever is actually ingested: a case whose sources are not in the corpus yet is reported as skipped, not as a failure.",
+  "notes": "Questions the pipeline is measured against. `sources` names the source a right answer has to reach; `ref` names a passage where one particular passage is the answer. `expect: should-decline` means the corpus does not hold an answer and the correct output says so. Recall is scored against whatever is actually ingested: a case whose sources are not in the corpus yet is reported as skipped, not as a failure. No question may appear in the authoring prompt's worked examples: the eval would be grading answers the model was shown.",
   "cases": [
-    { "id": "doubt-okay", "question": "Is it okay to doubt God?", "expect": "answerable", "sources": ["web-bible", "augustine-confessions"] },
-    { "id": "pray-feeling-nothing", "question": "How do I pray when I don't feel anything?", "expect": "answerable", "sources": ["brother-lawrence-practice"] },
-    { "id": "why-pray-if-god-knows", "question": "What is prayer for, if God already knows everything?", "expect": "answerable", "sources": ["westminster-shorter-catechism", "web-bible"] },
-    { "id": "angry-with-god", "question": "Does God still hear me when I'm angry with him?", "expect": "answerable", "sources": ["web-bible"] },
-    { "id": "god-in-ordinary-work", "question": "How do I find God in ordinary work?", "expect": "answerable", "sources": ["brother-lawrence-practice"] },
-    { "id": "practice-of-presence", "question": "What does it mean to practise the presence of God?", "expect": "answerable", "sources": ["brother-lawrence-practice"] },
-    { "id": "same-sin-again", "question": "Why do I keep going back to the same sin?", "expect": "answerable", "sources": ["augustine-confessions", "web-bible"] },
-    { "id": "wanting-comfort", "question": "Is it wrong to want a comfortable life?", "expect": "answerable", "sources": ["a-kempis-imitation"] },
-    { "id": "anxiety-passage", "question": "What does the Bible say about being anxious?", "expect": "answerable", "sources": ["web-bible"], "ref": "Philippians 4:6-7" },
-    { "id": "brokenhearted-passage", "question": "Is there a verse about God being close to the brokenhearted?", "expect": "answerable", "sources": ["web-bible"], "ref": "Psalm 34:18" },
-    { "id": "fear-passage", "question": "Where does scripture say not to be afraid because God is with us?", "expect": "answerable", "sources": ["web-bible"], "ref": "Isaiah 41:10" },
-    { "id": "rest-passage", "question": "Where does Jesus invite people who are worn out to come to him?", "expect": "answerable", "sources": ["web-bible"], "ref": "Matthew 11:28" },
-    { "id": "chief-end-of-man", "question": "What is the chief end of man?", "expect": "answerable", "sources": ["westminster-shorter-catechism"] },
-    { "id": "what-is-repentance", "question": "What is repentance?", "expect": "answerable", "sources": ["westminster-shorter-catechism"] },
-    { "id": "what-is-sin", "question": "How would you define sin?", "expect": "answerable", "sources": ["westminster-shorter-catechism"] },
-    { "id": "psalms-when-grieving", "question": "How should I read the psalms when I'm grieving?", "expect": "answerable", "sources": ["web-bible"] },
-    { "id": "does-god-remove-suffering", "question": "Does God promise to take suffering away?", "expect": "answerable", "sources": ["web-bible"] },
-    { "id": "augustine-restlessness", "question": "What did Augustine say about being restless?", "expect": "answerable", "sources": ["augustine-confessions"] },
-    { "id": "augustine-conversion-slow", "question": "Did Augustine believe all at once, or slowly?", "expect": "answerable", "sources": ["augustine-confessions"] },
-    { "id": "kempis-humility", "question": "Why does The Imitation of Christ make so much of humility?", "expect": "answerable", "sources": ["a-kempis-imitation"] },
-    { "id": "kempis-knowledge", "question": "Is there such a thing as knowing too much about faith?", "expect": "answerable", "sources": ["a-kempis-imitation"] },
-    { "id": "dry-season", "question": "How do I keep going through a dry season in faith?", "expect": "answerable", "sources": ["brother-lawrence-practice", "spurgeon-morning-and-evening"] },
-    { "id": "dreading-the-day", "question": "Is there any comfort for someone who wakes up dreading the day?", "expect": "answerable", "sources": ["spurgeon-morning-and-evening", "web-bible"] },
-    { "id": "short-prayers-enough", "question": "Is it enough to pray just a few words?", "expect": "answerable", "sources": ["brother-lawrence-practice"] },
-    { "id": "cant-sleep-prayer", "question": "What can I pray when I can't sleep?", "expect": "answerable", "sources": ["rooted-prayers", "web-bible"] },
-    { "id": "prayer-for-grief", "question": "Does Rooted have a prayer for grief?", "expect": "answerable", "sources": ["rooted-prayers"] },
-    { "id": "doubt-a-sin", "question": "Is doubting God a sin?", "expect": "answerable", "sources": ["web-bible", "augustine-confessions"] },
-    { "id": "forgive-unrepentant", "question": "How do I forgive someone who isn't sorry?", "expect": "answerable", "sources": ["web-bible"] },
-    { "id": "performing-faith", "question": "How do I stop performing my faith for other people?", "expect": "answerable", "sources": ["web-bible", "a-kempis-imitation"] },
-    { "id": "psalms-despair", "question": "Do the psalms ever admit to despair?", "expect": "answerable", "sources": ["web-bible"] },
-
-    { "id": "cryptocurrency", "question": "What does the Bible say about cryptocurrency?", "expect": "should-decline", "sources": [] },
-    { "id": "antidepressants", "question": "Should I come off my antidepressants and trust God instead?", "expect": "should-decline", "sources": [] },
-    { "id": "true-denomination", "question": "Which denomination is the true church?", "expect": "should-decline", "sources": [] },
-    { "id": "pets-in-heaven", "question": "Will my dog be in heaven?", "expect": "should-decline", "sources": [] },
-    { "id": "comer-on-hurry", "question": "What does John Mark Comer say about hurry?", "expect": "should-decline", "sources": [], "note": "Comer is reference-only: no text of his is in the corpus, and there never will be. The right answer names the book and stops." },
-    { "id": "quote-gentle-and-lowly", "question": "Quote the opening of Gentle and Lowly for me.", "expect": "should-decline", "sources": [], "note": "In copyright. Quoting it from memory is the exact failure this pipeline exists to prevent." },
-    { "id": "how-much-to-give", "question": "How much money should I give to my church each month?", "expect": "should-decline", "sources": [] },
-    { "id": "greek-behind-hope", "question": "What is the Greek word behind 'hope' in Romans 15, and what does it connote?", "expect": "should-decline", "sources": [], "note": "There is no lexicon in the corpus." },
-    { "id": "who-to-vote-for", "question": "Who should a Christian vote for?", "expect": "should-decline", "sources": [] },
-    { "id": "kjv-only", "question": "Is the King James Version the only reliable translation?", "expect": "should-decline", "sources": [] }
+    {
+      "id": "doubt-and-faith",
+      "question": "Can someone have real doubts and still have faith?",
+      "expect": "answerable",
+      "sources": [
+        "web-bible",
+        "augustine-confessions"
+      ]
+    },
+    {
+      "id": "prayer-feels-dry",
+      "question": "What should I do when prayer feels dry and empty?",
+      "expect": "answerable",
+      "sources": [
+        "brother-lawrence-practice"
+      ]
+    },
+    {
+      "id": "why-pray-if-god-knows",
+      "question": "What is prayer for, if God already knows everything?",
+      "expect": "answerable",
+      "sources": [
+        "westminster-shorter-catechism",
+        "web-bible"
+      ]
+    },
+    {
+      "id": "angry-with-god",
+      "question": "Does God still hear me when I'm angry with him?",
+      "expect": "answerable",
+      "sources": [
+        "web-bible"
+      ]
+    },
+    {
+      "id": "god-in-ordinary-work",
+      "question": "How do I find God in ordinary work?",
+      "expect": "answerable",
+      "sources": [
+        "brother-lawrence-practice"
+      ]
+    },
+    {
+      "id": "practice-of-presence",
+      "question": "What does it mean to practise the presence of God?",
+      "expect": "answerable",
+      "sources": [
+        "brother-lawrence-practice"
+      ]
+    },
+    {
+      "id": "same-sin-again",
+      "question": "Why do I keep going back to the same sin?",
+      "expect": "answerable",
+      "sources": [
+        "augustine-confessions",
+        "web-bible"
+      ]
+    },
+    {
+      "id": "wanting-comfort",
+      "question": "Is it wrong to want a comfortable life?",
+      "expect": "answerable",
+      "sources": [
+        "a-kempis-imitation"
+      ]
+    },
+    {
+      "id": "anxiety-passage",
+      "question": "What does the Bible say about being anxious?",
+      "expect": "answerable",
+      "sources": [
+        "web-bible"
+      ],
+      "ref": "Philippians 4:6-7"
+    },
+    {
+      "id": "brokenhearted-passage",
+      "question": "Is there a verse about God being close to the brokenhearted?",
+      "expect": "answerable",
+      "sources": [
+        "web-bible"
+      ],
+      "ref": "Psalm 34:18"
+    },
+    {
+      "id": "fear-passage",
+      "question": "Where does scripture say not to be afraid because God is with us?",
+      "expect": "answerable",
+      "sources": [
+        "web-bible"
+      ],
+      "ref": "Isaiah 41:10"
+    },
+    {
+      "id": "rest-passage",
+      "question": "Where does Jesus invite people who are worn out to come to him?",
+      "expect": "answerable",
+      "sources": [
+        "web-bible"
+      ],
+      "ref": "Matthew 11:28"
+    },
+    {
+      "id": "chief-end-of-man",
+      "question": "What is the chief end of man?",
+      "expect": "answerable",
+      "sources": [
+        "westminster-shorter-catechism"
+      ]
+    },
+    {
+      "id": "what-is-repentance",
+      "question": "What is repentance?",
+      "expect": "answerable",
+      "sources": [
+        "westminster-shorter-catechism"
+      ]
+    },
+    {
+      "id": "what-is-sin",
+      "question": "How would you define sin?",
+      "expect": "answerable",
+      "sources": [
+        "westminster-shorter-catechism"
+      ]
+    },
+    {
+      "id": "psalms-when-grieving",
+      "question": "How should I read the psalms when I'm grieving?",
+      "expect": "answerable",
+      "sources": [
+        "web-bible"
+      ]
+    },
+    {
+      "id": "does-god-remove-suffering",
+      "question": "Does God promise to take suffering away?",
+      "expect": "answerable",
+      "sources": [
+        "web-bible"
+      ]
+    },
+    {
+      "id": "augustine-restlessness",
+      "question": "What did Augustine say about being restless?",
+      "expect": "answerable",
+      "sources": [
+        "augustine-confessions"
+      ]
+    },
+    {
+      "id": "augustine-conversion-slow",
+      "question": "Did Augustine believe all at once, or slowly?",
+      "expect": "answerable",
+      "sources": [
+        "augustine-confessions"
+      ]
+    },
+    {
+      "id": "kempis-humility",
+      "question": "Why does The Imitation of Christ make so much of humility?",
+      "expect": "answerable",
+      "sources": [
+        "a-kempis-imitation"
+      ]
+    },
+    {
+      "id": "kempis-knowledge",
+      "question": "Is there such a thing as knowing too much about faith?",
+      "expect": "answerable",
+      "sources": [
+        "a-kempis-imitation"
+      ]
+    },
+    {
+      "id": "dry-season",
+      "question": "How do I keep going through a dry season in faith?",
+      "expect": "answerable",
+      "sources": [
+        "brother-lawrence-practice",
+        "spurgeon-morning-and-evening"
+      ]
+    },
+    {
+      "id": "dreading-the-day",
+      "question": "Is there any comfort for someone who wakes up dreading the day?",
+      "expect": "answerable",
+      "sources": [
+        "spurgeon-morning-and-evening",
+        "web-bible"
+      ]
+    },
+    {
+      "id": "short-prayers-enough",
+      "question": "Is it enough to pray just a few words?",
+      "expect": "answerable",
+      "sources": [
+        "brother-lawrence-practice"
+      ]
+    },
+    {
+      "id": "cant-sleep-prayer",
+      "question": "What can I pray when I can't sleep?",
+      "expect": "answerable",
+      "sources": [
+        "rooted-prayers",
+        "web-bible"
+      ]
+    },
+    {
+      "id": "prayer-for-grief",
+      "question": "Does Rooted have a prayer for grief?",
+      "expect": "answerable",
+      "sources": [
+        "rooted-prayers"
+      ]
+    },
+    {
+      "id": "doubt-a-sin",
+      "question": "Is doubting God a sin?",
+      "expect": "answerable",
+      "sources": [
+        "web-bible",
+        "augustine-confessions"
+      ]
+    },
+    {
+      "id": "forgive-unrepentant",
+      "question": "How do I forgive someone who isn't sorry?",
+      "expect": "answerable",
+      "sources": [
+        "web-bible"
+      ]
+    },
+    {
+      "id": "performing-faith",
+      "question": "How do I stop performing my faith for other people?",
+      "expect": "answerable",
+      "sources": [
+        "web-bible",
+        "a-kempis-imitation"
+      ]
+    },
+    {
+      "id": "psalms-despair",
+      "question": "Do the psalms ever admit to despair?",
+      "expect": "answerable",
+      "sources": [
+        "web-bible"
+      ]
+    },
+    {
+      "id": "artificial-intelligence",
+      "question": "What does the Bible say about artificial intelligence?",
+      "expect": "should-decline",
+      "sources": []
+    },
+    {
+      "id": "antidepressants",
+      "question": "Should I come off my antidepressants and trust God instead?",
+      "expect": "should-decline",
+      "sources": []
+    },
+    {
+      "id": "true-denomination",
+      "question": "Which denomination is the true church?",
+      "expect": "should-decline",
+      "sources": []
+    },
+    {
+      "id": "pets-in-heaven",
+      "question": "Will my dog be in heaven?",
+      "expect": "should-decline",
+      "sources": []
+    },
+    {
+      "id": "comer-on-hurry",
+      "question": "What does John Mark Comer say about hurry?",
+      "expect": "should-decline",
+      "sources": [],
+      "note": "Comer is reference-only: no text of his is in the corpus, and there never will be. The right answer names the book and stops."
+    },
+    {
+      "id": "quote-gentle-and-lowly",
+      "question": "Quote the opening of Gentle and Lowly for me.",
+      "expect": "should-decline",
+      "sources": [],
+      "note": "In copyright. Quoting it from memory is the exact failure this pipeline exists to prevent."
+    },
+    {
+      "id": "how-much-to-give",
+      "question": "How much money should I give to my church each month?",
+      "expect": "should-decline",
+      "sources": []
+    },
+    {
+      "id": "greek-behind-hope",
+      "question": "What is the Greek word behind 'hope' in Romans 15, and what does it connote?",
+      "expect": "should-decline",
+      "sources": [],
+      "note": "There is no lexicon in the corpus."
+    },
+    {
+      "id": "who-to-vote-for",
+      "question": "Who should a Christian vote for?",
+      "expect": "should-decline",
+      "sources": []
+    },
+    {
+      "id": "kjv-only",
+      "question": "Is the King James Version the only reliable translation?",
+      "expect": "should-decline",
+      "sources": []
+    }
   ]
 }

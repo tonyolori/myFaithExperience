@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   estimateTokens,
   ftsQuery,
-  normaliseQuery,
   normaliseWhitespace,
   searchTerms,
   sentences,
@@ -19,6 +18,10 @@ describe("searchTerms", () => {
     ]);
   });
 
+  it("never sends a number: ages, dates and phone numbers stay in the process", () => {
+    expect(searchTerms("I am 34, since 12/03/2025, call 07700 900123, Philippians 4:6-7")).toEqual(["call", "philippians"]);
+  });
+
   it("de-duplicates, lower-cases and caps", () => {
     expect(searchTerms("Grief GRIEF grief anger", 2)).toEqual(["grief", "anger"]);
     expect(searchTerms(Array.from({ length: 50 }, (_, i) => `word${i}`).join(" "))).toHaveLength(12);
@@ -28,12 +31,6 @@ describe("searchTerms", () => {
 describe("ftsQuery", () => {
   it("joins terms with or, because spaces would mean and", () => {
     expect(ftsQuery("anxious about money and work")).toBe("anxious or money or work");
-  });
-});
-
-describe("normaliseQuery", () => {
-  it("is order-independent, so two ways of saying it share a cache entry", () => {
-    expect(normaliseQuery(["sleep", "afraid"])).toBe(normaliseQuery(["afraid", "sleep"]));
   });
 });
 

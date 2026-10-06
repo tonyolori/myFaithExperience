@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import {
   AiError,
+  DEFAULT_TIMEOUTS,
   kindForStatus,
   type CompleteArgs,
   type CompleteResult,
@@ -19,7 +20,6 @@ export const ANTHROPIC_DEFAULT_MODELS: Readonly<Record<Tier, string>> = {
 };
 
 const DEFAULT_MAX_TOKENS = 1024;
-const DEFAULT_TIMEOUT_MS = 25_000;
 const PROVIDER = "anthropic";
 
 /**
@@ -36,7 +36,10 @@ export interface AnthropicOptions {
   apiKey: string;
   baseURL?: string;
   models?: Partial<Record<Tier, string | undefined>>;
-  /** Per attempt, in milliseconds. Retries are handled in lib/ai/index.ts. */
+  /**
+   * Per attempt, in milliseconds, for every tier. Unset, each tier uses
+   * DEFAULT_TIMEOUTS. Retries are handled in lib/ai/index.ts.
+   */
   timeoutMs?: number;
   /** Test seam: a fake transport. */
   fetch?: typeof fetch;
@@ -55,7 +58,7 @@ export function createAnthropicProvider(opts: AnthropicOptions): Provider {
   const client = new Anthropic({
     apiKey: opts.apiKey,
     baseURL: opts.baseURL,
-    timeout: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    timeout: opts.timeoutMs ?? DEFAULT_TIMEOUTS.fast,
     maxRetries: 0,
     logLevel: "off",
     fetch: opts.fetch,
@@ -78,7 +81,7 @@ export function createAnthropicProvider(opts: AnthropicOptions): Provider {
           ...(args.temperature !== undefined && acceptsTemperature(model)
             ? { temperature: args.temperature }
             : {}),
-        });
+        }, { timeout: opts.timeoutMs ?? DEFAULT_TIMEOUTS[args.tier] });
       } catch (err) {
         throw toAiError(err);
       }

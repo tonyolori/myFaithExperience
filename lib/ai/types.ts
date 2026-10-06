@@ -17,6 +17,19 @@ export type Role = "user" | "assistant";
  */
 export type Tier = "fast" | "quality";
 
+/**
+ * How long one attempt may take, per tier. `fast` serves a web request with
+ * a person waiting, so it gives up quickly and lets the retry policy try
+ * again. `quality` runs locally (drafting, evals) on a reasoning model that
+ * can think for a minute or more before it writes; 25 seconds cut every
+ * draft off before it started.
+ */
+export const DEFAULT_TIMEOUTS: Readonly<Record<Tier, number>> = {
+  fast: 25_000,
+  // A measured draft took 70 seconds, most of it reasoning.
+  quality: 240_000,
+};
+
 export interface Message {
   role: Role;
   content: string;

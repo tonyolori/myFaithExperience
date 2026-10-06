@@ -7,22 +7,30 @@
       "licence": "public-domain",
       "year": 2000,
       "url": "https://ebible.org/web/",
-      "notes": "Public domain by the publisher's own dedication. Download the verse-per-line plain text and put it under sources/web-bible/. The KJV is NOT interchangeable here: it is public domain in the United States but held under perpetual Crown letters patent in the United Kingdom, which is where this site is read.",
+      "notes": "Public domain by the publisher's own dedication; \"World English Bible\" is a trademark of eBible.org, which is why the text is used unmodified. corpus:fetch keeps the 66 books of the Protestant canon and drops the deuterocanon, which the reference table does not cover. The KJV is NOT interchangeable here: it is public domain in the United States but held under perpetual Crown letters patent in the United Kingdom, which is where this site is read.",
       "isScripture": true,
       "format": "verses",
       "path": "web-bible",
-      "targetTokens": 180
+      "targetTokens": 180,
+      "fetch": {
+        "adapter": "ebible-vpl",
+        "url": "https://ebible.org/Scriptures/eng-web_vpl.zip"
+      }
     },
     {
       "slug": "brother-lawrence-practice",
       "title": "The Practice of the Presence of God",
       "author": "Brother Lawrence",
       "licence": "public-domain",
-      "year": 1692,
-      "url": "https://www.gutenberg.org/ebooks/5657",
-      "notes": "Use the Project Gutenberg text, which is the anonymous pre-1900 English translation. A modern translation of the same book is a new copyrighted work and cannot be used here.",
+      "year": 1895,
+      "url": "https://www.gutenberg.org/ebooks/13871",
+      "notes": "The 1895 Fleming H. Revell translation, Project Gutenberg #13871. NOT #5657, which Gutenberg flags as a copyrighted 2002 edition (\"edited by Lightheart\") of the same book; corpus:fetch refuses it for that reason.",
       "format": "prose",
-      "path": "brother-lawrence-practice"
+      "path": "brother-lawrence-practice",
+      "fetch": {
+        "adapter": "gutenberg",
+        "url": "https://www.gutenberg.org/cache/epub/13871/pg13871.txt"
+      }
     },
     {
       "slug": "augustine-confessions",
@@ -33,7 +41,11 @@
       "url": "https://www.gutenberg.org/ebooks/3296",
       "notes": "E. B. Pusey's 1838 translation, which is public domain. The Chadwick (1991) and Boulding (1997) translations are in copyright and must not be used.",
       "format": "prose",
-      "path": "augustine-confessions"
+      "path": "augustine-confessions",
+      "fetch": {
+        "adapter": "gutenberg",
+        "url": "https://www.gutenberg.org/cache/epub/3296/pg3296.txt"
+      }
     },
     {
       "slug": "a-kempis-imitation",
@@ -42,9 +54,13 @@
       "licence": "public-domain",
       "year": 1418,
       "url": "https://www.gutenberg.org/ebooks/1653",
-      "notes": "The Benham (1905) translation. As with Augustine, the work is ancient but every translation has its own copyright; use the one linked here.",
+      "notes": "William Benham's translation, Project Gutenberg #1653. The work is ancient but every translation has its own copyright; use this one.",
       "format": "prose",
-      "path": "a-kempis-imitation"
+      "path": "a-kempis-imitation",
+      "fetch": {
+        "adapter": "gutenberg",
+        "url": "https://www.gutenberg.org/cache/epub/1653/pg1653.txt"
+      }
     },
     {
       "slug": "spurgeon-morning-and-evening",
@@ -52,10 +68,15 @@
       "author": "Charles Spurgeon",
       "licence": "public-domain",
       "year": 1865,
-      "url": "https://www.gutenberg.org/ebooks/68276",
-      "notes": "Spurgeon died in 1892, so his own words are public domain. Modern 'updated language' editions are new works and are not.",
+      "url": "https://ccel.org/ccel/spurgeon/morneve",
+      "notes": "Spurgeon died in 1892, so his own words are public domain; CCEL marks this text 'Rights: Public Domain'. It is not on Project Gutenberg. Modern 'updated language' editions are new works and are not public domain.",
       "format": "prose",
-      "path": "spurgeon-morning-and-evening"
+      "path": "spurgeon-morning-and-evening",
+      "targetTokens": 450,
+      "fetch": {
+        "adapter": "ccel",
+        "url": "https://ccel.org/ccel/s/spurgeon/morneve/cache/morneve.txt"
+      }
     },
     {
       "slug": "westminster-shorter-catechism",
@@ -63,11 +84,15 @@
       "author": null,
       "licence": "public-domain",
       "year": 1647,
-      "url": "https://www.ccel.org/ccel/anonymous/westminster3.html",
-      "notes": "Historic catechism, public domain. Question-and-answer text; each question is a section heading.",
+      "url": "https://ccel.org/ccel/anonymous/westminster1",
+      "notes": "Historic catechism, public domain; CCEL marks it so. CCEL's westminster1 is the Shorter Catechism (westminster2 is the Larger, westminster3 the Confession). corpus:fetch makes each question its own heading, so each question is its own chunk and its own citation.",
       "format": "prose",
       "path": "westminster-shorter-catechism",
-      "targetTokens": 300
+      "targetTokens": 200,
+      "fetch": {
+        "adapter": "ccel",
+        "url": "https://ccel.org/ccel/a/anonymous/westminster1/cache/westminster1.txt"
+      }
     },
     {
       "slug": "rooted-prayers",

@@ -193,6 +193,17 @@ describe("aiGenerator", () => {
     expect(out.references).toEqual([]);
   });
 
+  it("asks for the safety passages when the situation is a crisis", async () => {
+    const seen: { crisis?: boolean }[] = [];
+    const retrieve = scriptureRetriever(async (_text, options) => {
+      seen.push({ crisis: options?.crisis });
+      return [];
+    });
+    await retrieve("I don't want to be alive anymore");
+    await retrieve("I'm anxious about Friday");
+    expect(seen).toEqual([{ crisis: true }, { crisis: false }]);
+  });
+
   it("never records the situation when scripture search fails", async () => {
     const logged: string[] = [];
     const spy = vi.spyOn(console, "error").mockImplementation((line: unknown) => void logged.push(String(line)));

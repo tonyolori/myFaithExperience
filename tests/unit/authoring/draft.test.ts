@@ -10,6 +10,7 @@ import {
   reviewDraft,
   slugFor,
   tidyAnswer,
+  ungroundedLocations,
 } from "@/lib/authoring/draft";
 import { citationMap } from "@/lib/authoring/prompt";
 import type { RetrievedChunk } from "@/lib/retrieval/types";
@@ -53,6 +54,7 @@ describe("parseDraft", () => {
   it("throws, without echoing the reply, when the tags are missing", () => {
     expect(() => parseDraft("Sure! Here is a lovely answer about doubt.")).toThrow(DraftParseError);
     expect(() => parseDraft("<answer>text</answer>")).toThrow(/<title>/);
+    expect(() => parseDraft("   ")).toThrow(/empty/);
   });
 
   it("strips the markdown a listier model reaches for", () => {
@@ -108,6 +110,27 @@ describe("reviewDraft", () => {
     const result = reviewDraft(draft, chunks, citationMap(chunks));
     expect(result.valid).toBe(false);
     expect(result.licence.map((v) => v.kind)).toContain("not-quotable");
+  });
+});
+
+describe("ungrounded locations in further reading", () => {
+  it("makes a draft invalid when it gives a chapter for a book it had no text from", () => {
+    const withChapter = REPLY.replace(
+      "- Timothy Keller works through this in The Reason for God (2008).",
+      "- Timothy Keller works through this in chapter 2 of The Reason for God.",
+    );
+    const chunks = [retrieved(), retrieved()];
+    const result = reviewDraft(parseDraft(withChapter), chunks, citationMap(chunks));
+    expect(result.locations).toHaveLength(1);
+    expect(result.valid).toBe(false);
+    const clean = reviewDraft(parseDraft(REPLY), chunks, citationMap(chunks));
+    expect(clean.locations).toEqual([]);
+  });
+
+  it("catches the usual spellings, and leaves years alone", () => {
+    const lines = ["see ch. 3 of X", "pages 40-45 of Y", "section IV of Z", "The Reason for God (2008)"];
+    const draft = { ...parseDraft(REPLY), furtherReading: lines };
+    expect(ungroundedLocations(draft)).toEqual(lines.slice(0, 3));
   });
 });
 

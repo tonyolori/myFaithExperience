@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 import {
   AiError,
+  DEFAULT_TIMEOUTS,
   kindForStatus,
   type CompleteArgs,
   type CompleteResult,
@@ -24,14 +25,29 @@ export const DEEPSEEK_DEFAULT_MODELS: Readonly<Record<Tier, string>> = {
 export const DEEPSEEK_DEFAULT_BASE_URL = "https://api.deepseek.com";
 
 const DEFAULT_MAX_TOKENS = 1024;
-const DEFAULT_TIMEOUT_MS = 25_000;
+
+/**
+ * DeepSeek counts thinking against max_tokens. Its documentation does not
+ * say so; the usage report does. Measured on 2026-09-19: an authoring draft
+ * sent with max_tokens 2048 spent all 2048 on reasoning and returned no
+ * answer (finish_reason "length", reasoning_tokens 2048). With room, the same
+ * request reasoned for ~4,700 tokens and answered in ~480.
+ *
+ * Callers ask for the length of the answer they want, which is what maxTokens
+ * means for every provider. With thinking on, this adapter adds room for the
+ * reasoning on top, so no call site has to know which vendor thinks aloud.
+ */
+export const THINKING_ALLOWANCE = 12_000;
 const PROVIDER = "deepseek";
 
 export interface DeepSeekOptions {
   apiKey: string;
   baseURL?: string;
   models?: Partial<Record<Tier, string | undefined>>;
-  /** Per attempt, in milliseconds. Retries are handled in lib/ai/index.ts. */
+  /**
+   * Per attempt, in milliseconds, for every tier. Unset, each tier uses
+   * DEFAULT_TIMEOUTS. Retries are handled in lib/ai/index.ts.
+   */
   timeoutMs?: number;
   /** Test seam: a fake transport. */
   fetch?: typeof fetch;
@@ -54,7 +70,7 @@ export function createDeepSeekProvider(opts: DeepSeekOptions): Provider {
   const client = new OpenAI({
     apiKey: opts.apiKey,
     baseURL: opts.baseURL || DEEPSEEK_DEFAULT_BASE_URL,
-    timeout: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    timeout: opts.timeoutMs ?? DEFAULT_TIMEOUTS.fast,
     maxRetries: 0,
     logLevel: "off",
     fetch: opts.fetch,
@@ -73,14 +89,16 @@ export function createDeepSeekProvider(opts: DeepSeekOptions): Provider {
           // DeepSeek's context cache is automatic and prefix-based, so the
           // stable system prompt goes first and the caller's variable text last.
           messages: [{ role: "system", content: args.system }, ...args.messages],
-          max_tokens: args.maxTokens ?? DEFAULT_MAX_TOKENS,
+          // The fast tier runs without thinking (below); quality keeps it.
+          max_tokens: (args.maxTokens ?? DEFAULT_MAX_TOKENS) + (args.tier === "quality" ? THINKING_ALLOWANCE : 0),
           ...(args.temperature !== undefined ? { temperature: args.temperature } : {}),
           stream: false,
           // DeepSeek-specific: thinking mode is on by default. The fast tier
           // exists for short, latency-sensitive answers, so it runs without
           // thinking; the quality tier keeps the server's default.
           ...(args.tier === "fast" ? { thinking: { type: "disabled" } } : {}),
-        } as OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming);
+        } as OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming,
+        { timeout: opts.timeoutMs ?? DEFAULT_TIMEOUTS[args.tier] });
       } catch (err) {
         throw toAiError(err);
       }

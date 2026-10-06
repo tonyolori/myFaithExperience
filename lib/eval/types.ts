@@ -79,6 +79,8 @@ export interface CaseResult {
   citationsSupported: boolean | null;
   unsupported: CitationJudgement[];
   licenceViolations: number;
+  /** What each violation was, so a failing run can be diagnosed from the file. */
+  licenceDetails: { kind: string; text: string; detail: string }[];
   words: number;
   formatClean: boolean;
   lengthOk: boolean;

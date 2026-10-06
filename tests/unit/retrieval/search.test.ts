@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { RRF_K, rrfFuse, search, searchByText, toChunk } from "@/lib/retrieval/search";
+import { RRF_K, diversify, rrfFuse, search, searchByText, toChunk } from "@/lib/retrieval/search";
 import { QUOTABLE_LICENCES } from "@/lib/retrieval/types";
 import { chunkRow, fakeRpc } from "@/tests/fakes/fakeRetrieval";
 
@@ -85,5 +85,31 @@ describe("searchByText", () => {
     const results = await searchByText("doubt", { client });
     expect(client.calls.map((c) => c.fn)).toEqual(["match_chunks_by_text"]);
     expect(results[0].matchedBy).toBe("text");
+  });
+});
+
+describe("diversify", () => {
+  const fused = (sources: string[]) =>
+    rrfFuse([
+      {
+        name: "vector",
+        chunks: sources.map((source, i) => toChunk(chunkRow({ id: `${source}-${i}`, source_id: source, source_slug: source }))),
+      },
+    ]);
+
+  it("lets no source take more than its share while others have candidates", () => {
+    const picked = diversify(fused(["spurgeon", "spurgeon", "spurgeon", "spurgeon", "spurgeon", "bible", "lawrence"]), 5, 3);
+    expect(picked.map((c) => c.sourceSlug)).toEqual(["spurgeon", "spurgeon", "spurgeon", "bible", "lawrence"]);
+  });
+
+  it("keeps the best-first order among what it picks", () => {
+    const picked = diversify(fused(["bible", "spurgeon", "spurgeon", "spurgeon", "spurgeon", "lawrence"]), 4, 2);
+    expect(picked.map((c) => c.id)).toEqual(["bible-0", "spurgeon-1", "spurgeon-2", "lawrence-5"]);
+  });
+
+  it("fills from the capped source when nothing else is left", () => {
+    const picked = diversify(fused(["spurgeon", "spurgeon", "spurgeon", "spurgeon", "bible"]), 5, 2);
+    expect(picked).toHaveLength(5);
+    expect(picked.filter((c) => c.sourceSlug === "spurgeon")).toHaveLength(4);
   });
 });

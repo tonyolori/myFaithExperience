@@ -70,6 +70,34 @@ describe("checkLicence", () => {
     expect(violations.map((v) => v.kind)).toEqual(["ungrounded-quotation"]);
   });
 
+  it("checks quotations in curly quotes, which is what models write", () => {
+    const lawrence = chunk({ text: `${SENTENCE}.` });
+    const invented = "Keller puts it well: \u201cThe alternative to God is not freedom but another master entirely.\u201d";
+    expect(quotedSpans(invented)).toHaveLength(1);
+    expect(checkLicence(invented, [lawrence]).map((v) => v.kind)).toEqual(["ungrounded-quotation"]);
+  });
+
+  it("treats curly and straight apostrophes as the same, so a faithful quotation passes", () => {
+    const bible = chunk({
+      sourceSlug: "web-bible",
+      text: "10 Don\u2019t you be afraid, for I am with you. Don\u2019t be dismayed, for I am your God.",
+    });
+    const typed = 'He says, "Don\'t you be afraid, for I am with you. Don\'t be dismayed" [S1].';
+    const curly = "He says, \u201cDon\u2019t you be afraid, for I am with you. Don\u2019t be dismayed\u201d [S1].";
+    expect(checkLicence(typed, [bible])).toEqual([]);
+    expect(checkLicence(curly, [bible])).toEqual([]);
+  });
+
+  it("ignores an editor's footnote markers inside the source", () => {
+    // The live eval's one licence failure: à Kempis, quoted faithfully.
+    const kempis = chunk({
+      sourceSlug: "a-kempis-imitation",
+      text: "5. O Lord my God, be not Thou far from me, my God, haste Thee to help me,(1) for many thoughts and great fears have risen up against me, afflicting my soul.",
+    });
+    const quoted = "\u201cO Lord my God, be not Thou far from me, my God, haste Thee to help me, for many thoughts and great fears have risen up against me, afflicting my soul.\u201d [S8]";
+    expect(checkLicence(quoted, [kempis])).toEqual([]);
+  });
+
   it("reads a markdown blockquote as a quotation", () => {
     expect(quotedSpans("> a line of somebody else's prose, at length")).toHaveLength(1);
   });

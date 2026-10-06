@@ -9,6 +9,7 @@ import {
 } from "@/lib/retrieval/scripture";
 import type { ScripturePassage } from "@/lib/retrieval/types";
 import { errorName, safeError } from "@/lib/server/safeLog";
+import { detectCrisis } from "./crisis";
 
 export interface GeneratedPrayer {
   prayer: string;
@@ -141,7 +142,10 @@ export function scriptureRetriever(
 ): ScriptureRetriever {
   return async (situation) => {
     try {
-      return await search(situation, { limit: SCRIPTURE_LIMIT });
+      // Crisis language gets the safety passages and nothing else: a verse
+      // about forgiving each other is the wrong thing to offer someone who is
+      // being hurt at home.
+      return await search(situation, { limit: SCRIPTURE_LIMIT, crisis: detectCrisis(situation).crisis });
     } catch (err) {
       safeError({
         route: "/api/prayer",

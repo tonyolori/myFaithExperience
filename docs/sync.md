@@ -95,7 +95,8 @@ cleverer is needed.
 ## Assessment answers and consent
 
 `assessments.answers` — the raw per-question responses — records religious
-beliefs and is special-category data under GDPR Article 9. Everything else on
+beliefs and is sensitive personal data under section 30 of the Nigeria
+Data Protection Act 2023. Everything else on
 the row (`scores`, `levels`, `overall`, `focus_areas`, `tags`,
 `doubt_frequency`) is derived and syncs by default.
 

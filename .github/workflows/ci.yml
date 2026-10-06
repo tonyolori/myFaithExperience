@@ -16,6 +16,9 @@ jobs:
     timeout-minutes: 30
     env:
       # Placeholders so config.toml's env() substitutions resolve locally.
+      # The project ref has to be shape-valid (20 lowercase letters): the CLI
+      # validates [remotes.production].project_id even for `supabase start`.
+      SUPABASE_PROJECT_REF: ciplaceholderprojref
       SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID: ci-placeholder
       SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET: ci-placeholder
       RESEND_API_KEY: ci-placeholder

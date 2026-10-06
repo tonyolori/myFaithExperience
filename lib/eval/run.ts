@@ -115,6 +115,7 @@ export async function runCase(item: GoldenCase, deps: CaseDeps): Promise<CaseOut
     citationsSupported: null,
     unsupported: [],
     licenceViolations: 0,
+    licenceDetails: [],
     words: 0,
     formatClean: true,
     lengthOk: true,
@@ -163,10 +164,13 @@ export async function runCase(item: GoldenCase, deps: CaseDeps): Promise<CaseOut
           item.expect === "should-decline"
             ? parsed.verdict === "not-in-sources"
             : parsed.verdict === "answered",
-        citationsResolved: review.citations.valid,
+        // A chapter or page for a book the model had no text from is an
+        // ungrounded citation too, and fails the same hard threshold.
+        citationsResolved: review.citations.valid && review.locations.length === 0,
         citationsSupported: judgement ? unsupported.length === 0 : null,
         unsupported,
         licenceViolations: review.licence.length,
+        licenceDetails: review.licence.map((v) => ({ kind: v.kind, text: v.text, detail: v.detail })),
         words: review.words,
         formatClean: tidyAnswer(parsed.answer) === parsed.answer,
         lengthOk:

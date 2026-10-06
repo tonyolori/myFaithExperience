@@ -53,17 +53,15 @@ const STOPWORDS = new Set(
     "ought our ours ourselves out over own re same shan she should shouldn so some such than that the their " +
     "theirs them themselves then there these they this those through to too under until up ve very was wasn " +
     "we were weren what when where which while who whom why will with won would wouldn you your yours " +
-    "yourself yourselves im ive dont cant ill really get got go going just like feel feels feeling").split(" "),
+    "yourself yourselves im ive dont cant ill really get got go going just like feel feels feeling " +
+    "since also still even yet though although much many must might shall").split(" "),
 );
 
 /**
- * The search terms taken from a piece of free text.
- *
- * On the live prayer path the free text is what somebody typed, so this is
- * also a privacy boundary: only these terms are sent to Postgres, never the
- * message. Lower-cased, punctuation stripped, stopwords dropped, de-duplicated
- * in first-seen order, and capped — a long message cannot be reconstructed
- * from what the query carries.
+ * The search terms taken from a piece of free text, for the full-text half of
+ * the corpus search. Lower-cased, punctuation stripped, stopwords and numbers
+ * dropped, de-duplicated in first-seen order, and capped. (The prayer route
+ * no longer searches at all: see lib/retrieval/themes.ts.)
  */
 export function searchTerms(text: string, max = 12): string[] {
   const seen = new Set<string>();
@@ -73,20 +71,15 @@ export function searchTerms(text: string, max = 12): string[] {
     // list, and it means only plain letters and digits leave this process.
     const word = raw.replace(/'/g, "").replace(/^-+|-+$/g, "");
     if (word.length < 3 || STOPWORDS.has(word)) continue;
+    // Numbers carry no meaning for a text search and can carry a great deal
+    // about a person: ages, dates, phone numbers. They stay here.
+    if (!/\p{L}/u.test(word)) continue;
     if (seen.has(word)) continue;
     seen.add(word);
     out.push(word);
     if (out.length >= max) break;
   }
   return out;
-}
-
-/**
- * A stable key for a set of search terms: sorted, so two messages with the
- * same vocabulary in a different order share a cache entry.
- */
-export function normaliseQuery(terms: string[]): string {
-  return [...terms].sort().join(" ");
 }
 
 /** Splits prose into paragraphs, keeping markdown headings as their own block. */

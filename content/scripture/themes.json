@@ -1,0 +1,346 @@
+{
+  "notes": "Which passages the prayer route offers for a situation. When someone describes what they are going through, the words they use are matched against each situation's triggers, and the references of the best one or two situations are looked up in the corpus exactly, like a reference typed by hand. The model may cite only what comes back. Triggers are lower-case words or phrases; a trailing * matches any ending (worr* matches worry, worried, worrying); apostrophes are ignored (cant matches can't). Every reference here was read in the World English Bible before it was added. Edit freely, then run `npm run search -- --check-themes` to confirm each reference still resolves to a passage. Apostrophes are dropped before matching, so a bare trigger like \"ill\" would also match \"I'll\": use a phrase instead.",
+  "themes": [
+    {
+      "id": "grief",
+      "label": "Grief and loss",
+      "triggers": [
+        "grief",
+        "griev*",
+        "mourn*",
+        "bereave*",
+        "died",
+        "dying",
+        "death",
+        "passed away",
+        "funeral",
+        "miscarriage",
+        "widow*",
+        "heartbroken",
+        "heartbreak",
+        "miss him",
+        "miss her",
+        "miss them",
+        "miss my"
+      ],
+      "references": [
+        "Psalm 34:18",
+        "Matthew 5:4",
+        "Psalm 147:3",
+        "John 11:35",
+        "Revelation 21:4"
+      ]
+    },
+    {
+      "id": "anxiety",
+      "label": "Anxiety and worry",
+      "triggers": [
+        "anxi*",
+        "worr*",
+        "panic*",
+        "stress*",
+        "overthink*",
+        "nervous",
+        "on edge",
+        "racing thoughts",
+        "cant stop thinking",
+        "restless",
+        "overwhelm*"
+      ],
+      "references": [
+        "Philippians 4:6-7",
+        "1 Peter 5:7",
+        "Matthew 6:34",
+        "Psalm 94:19",
+        "John 14:27"
+      ]
+    },
+    {
+      "id": "fear",
+      "label": "Fear",
+      "triggers": [
+        "afraid",
+        "scared",
+        "fear*",
+        "frighten*",
+        "terrif*",
+        "dread*"
+      ],
+      "references": [
+        "Isaiah 41:10",
+        "Psalm 56:3",
+        "Joshua 1:9",
+        "Psalm 23:4",
+        "John 14:27"
+      ]
+    },
+    {
+      "id": "shame",
+      "label": "Shame and guilt",
+      "triggers": [
+        "shame*",
+        "asham*",
+        "guilt*",
+        "regret*",
+        "my fault",
+        "forgive myself",
+        "sinned",
+        "my sin",
+        "my sins",
+        "messed up",
+        "relapse*",
+        "embarrass*",
+        "hate myself"
+      ],
+      "references": [
+        "1 John 1:9",
+        "Psalm 103:12",
+        "Romans 8:1",
+        "Lamentations 3:22-23",
+        "Psalm 51:10"
+      ]
+    },
+    {
+      "id": "loneliness",
+      "label": "Loneliness",
+      "triggers": [
+        "lonely",
+        "loneliness",
+        "alone",
+        "isolat*",
+        "no friends",
+        "no one",
+        "nobody",
+        "unseen",
+        "invisible",
+        "left out",
+        "abandon*",
+        "forgotten",
+        "rejected",
+        "rejection",
+        "unloved",
+        "unwanted"
+      ],
+      "references": [
+        "Deuteronomy 31:8",
+        "Psalm 68:6",
+        "Psalm 139:7-10",
+        "Isaiah 49:15-16",
+        "Psalm 27:10"
+      ]
+    },
+    {
+      "id": "illness",
+      "label": "Illness and pain",
+      "triggers": [
+        "sick",
+        "fell ill",
+        "fallen ill",
+        "been ill",
+        "so ill",
+        "very ill",
+        "seriously ill",
+        "terminally ill",
+        "am ill",
+        "is ill",
+        "sickness",
+        "illness",
+        "diagnos*",
+        "cancer",
+        "tumour",
+        "tumor",
+        "hospital",
+        "surgery",
+        "chemo*",
+        "treatment",
+        "chronic",
+        "disease",
+        "scan",
+        "test results",
+        "doctor*",
+        "recover*",
+        "in pain"
+      ],
+      "references": [
+        "Psalm 73:26",
+        "2 Corinthians 12:9",
+        "Isaiah 40:29-31",
+        "Psalm 41:3"
+      ]
+    },
+    {
+      "id": "weariness",
+      "label": "Exhaustion and burnout",
+      "triggers": [
+        "tired",
+        "exhaust*",
+        "burnout",
+        "burnt out",
+        "burned out",
+        "weary",
+        "drained",
+        "worn out",
+        "cant cope",
+        "no energy",
+        "running on empty"
+      ],
+      "references": [
+        "Matthew 11:28-30",
+        "Isaiah 40:29-31",
+        "Psalm 23:1-3",
+        "Psalm 55:22"
+      ]
+    },
+    {
+      "id": "doubt",
+      "label": "Doubt and distance from God",
+      "triggers": [
+        "doubt*",
+        "unbelie*",
+        "dont believe",
+        "far from god",
+        "god feels far",
+        "god feels distant",
+        "god is silent",
+        "is god real",
+        "where is god",
+        "struggling to believe",
+        "lost my faith",
+        "my faith",
+        "cant pray",
+        "cannot pray"
+      ],
+      "references": [
+        "Mark 9:24",
+        "Psalm 13:1-2",
+        "Psalm 42:11",
+        "Romans 8:38-39"
+      ]
+    },
+    {
+      "id": "work-money",
+      "label": "Work and money",
+      "triggers": [
+        "job",
+        "jobs",
+        "boss",
+        "career",
+        "interview",
+        "unemploy*",
+        "redundan*",
+        "laid off",
+        "fired",
+        "sacked",
+        "money",
+        "debt*",
+        "bills",
+        "rent",
+        "mortgage",
+        "afford",
+        "financ*",
+        "salary",
+        "at work",
+        "my work"
+      ],
+      "references": [
+        "Matthew 6:31-33",
+        "Philippians 4:19",
+        "Hebrews 13:5",
+        "Proverbs 3:5-6"
+      ]
+    },
+    {
+      "id": "anger-hurt",
+      "label": "Anger and being hurt by someone",
+      "triggers": [
+        "angry",
+        "anger",
+        "furious",
+        "rage",
+        "resent*",
+        "bitter*",
+        "betray*",
+        "hurt me",
+        "hurt by",
+        "cant forgive",
+        "forgive them",
+        "forgive him",
+        "forgive her",
+        "argument",
+        "argued",
+        "falling out",
+        "fell out",
+        "cheated",
+        "lied to me",
+        "wronged"
+      ],
+      "references": [
+        "Psalm 62:8",
+        "Ephesians 4:26",
+        "Psalm 34:18",
+        "Colossians 3:13"
+      ]
+    },
+    {
+      "id": "decisions",
+      "label": "Uncertainty, decisions and waiting",
+      "triggers": [
+        "decision",
+        "decide",
+        "deciding",
+        "dont know what to do",
+        "what to do",
+        "unsure",
+        "uncertain*",
+        "confused",
+        "direction",
+        "waiting",
+        "wait for",
+        "crossroads",
+        "choice",
+        "choose"
+      ],
+      "references": [
+        "Proverbs 3:5-6",
+        "James 1:5",
+        "Psalm 27:14",
+        "Lamentations 3:25-26",
+        "Isaiah 26:3"
+      ]
+    }
+  ],
+  "crisis": {
+    "id": "crisis",
+    "label": "Danger, despair and thoughts of self-harm",
+    "notes": "Used on its own, instead of every other situation, whenever the route's crisis detection fires, or one of these triggers appears. A passage about forgiving each other is the wrong thing to hand someone who is being hurt at home.",
+    "triggers": [
+      "hopeless",
+      "no hope",
+      "despair",
+      "give up",
+      "giving up",
+      "cant go on",
+      "cannot go on"
+    ],
+    "references": [
+      "Psalm 34:18",
+      "Psalm 139:11-12",
+      "Isaiah 43:2",
+      "Psalm 9:9",
+      "Psalm 46:1"
+    ]
+  },
+  "fallback": {
+    "id": "fallback",
+    "label": "Anything else",
+    "notes": "When nothing above matches and no passage is named: gentle, general passages that fit almost any situation, rather than whatever a keyword search happens to find.",
+    "triggers": [],
+    "references": [
+      "Psalm 46:1",
+      "Matthew 11:28",
+      "Isaiah 41:10",
+      "Psalm 121:1-2",
+      "Lamentations 3:22-23"
+    ]
+  }
+}

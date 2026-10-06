@@ -160,9 +160,8 @@ export function buildDrafts(source: ManifestSource, text: string): Drafts {
  * fingerprint covers this whole string, so editing a title re-embeds the book.
  */
 export function embedInput(source: ManifestSource, draft: ChunkDraft): string {
-  const heading = [source.title, draft.ref ?? draft.chapter, draft.section]
-    .filter(Boolean)
-    .join(" — ");
+  const position = draft.ref ?? ([draft.chapter, draft.section].filter(Boolean).join(", ") || null);
+  const heading = [source.title, position].filter(Boolean).join(" — ");
   return heading ? `${heading}\n\n${draft.text}` : draft.text;
 }
 
@@ -207,6 +206,27 @@ export function planIngest(
   const wanted = new Set(drafts.map((d) => d.ordinal));
   const toDelete = existing.map((row) => row.ordinal).filter((ordinal) => !wanted.has(ordinal));
   return { toEmbed, toReuse, toDelete };
+}
+
+/** Rows per request. PostgREST stops at `max_rows` (1,000 in supabase/config.toml). */
+export const PAGE_SIZE = 1000;
+
+/**
+ * Every row, one page at a time. A single select returns at most 1,000 rows,
+ * so reading a 6,830-chunk Bible in one request silently sees the first
+ * 1,000: chunks past that are never reused and stale ones are never deleted.
+ * That happened, on Spurgeon, before this function existed.
+ */
+export async function readAllPages<T>(
+  fetchPage: (from: number, to: number) => Promise<T[]>,
+  pageSize = PAGE_SIZE,
+): Promise<T[]> {
+  const rows: T[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const page = await fetchPage(from, from + pageSize - 1);
+    rows.push(...page);
+    if (page.length < pageSize) return rows;
+  }
 }
 
 export interface IngestDeps {
@@ -284,12 +304,19 @@ export async function ingestSource(
   const fingerprints = new Map<number, string>();
   for (const [ordinal, input] of inputs) fingerprints.set(ordinal, await sha256(input));
 
-  const existing = (await failOn(
-    `reading existing chunks for ${source.slug}`,
-    deps.client.from("chunks").select("ordinal, text_sha, embed_model").eq("source_id", sourceId),
-  )) as ExistingChunk[] | null;
+  const existing = await readAllPages<ExistingChunk>(async (from, to) =>
+    ((await failOn(
+      `reading existing chunks for ${source.slug}`,
+      deps.client
+        .from("chunks")
+        .select("ordinal, text_sha, embed_model")
+        .eq("source_id", sourceId)
+        .order("ordinal")
+        .range(from, to),
+    )) as ExistingChunk[] | null) ?? [],
+  );
 
-  const plan = planIngest(drafts, existing ?? [], {
+  const plan = planIngest(drafts, existing, {
     model: deps.embedder.model,
     fingerprints,
     reembed: options.reembed,

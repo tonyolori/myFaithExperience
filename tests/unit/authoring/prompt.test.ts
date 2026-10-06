@@ -37,14 +37,25 @@ describe("AUTHORING_SYSTEM_PROMPT (content/voice/authoring-prompt.md)", () => {
     expect(AUTHORING_SYSTEM_PROMPT).toMatch(/No throat-clearing/);
   });
 
+  it("declines medical, legal and financial questions rather than advising", () => {
+    expect(AUTHORING_SYSTEM_PROMPT).toMatch(/Do not give medical, legal or financial advice/);
+    expect(AUTHORING_SYSTEM_PROMPT).toMatch(/question for their doctor/);
+  });
+
+  it("asks for authors by name rather than talk of \"the passages\"", () => {
+    expect(AUTHORING_SYSTEM_PROMPT).toMatch(/Speak of the authors, not of "the passages"/);
+  });
+
   it("carries three worked examples, one of them a decline", () => {
     expect(AUTHORING_SYSTEM_PROMPT.match(/^### Example /gm)).toHaveLength(3);
     expect(AUTHORING_SYSTEM_PROMPT.match(/<verdict>answered<\/verdict>/g)).toHaveLength(3);
     expect(AUTHORING_SYSTEM_PROMPT.match(/<verdict>not-in-sources<\/verdict>/g)).toHaveLength(2);
   });
 
-  it("says how in-copyright books may be pointed at", () => {
+  it("says how in-copyright books may be pointed at, without inventing where", () => {
     expect(AUTHORING_SYSTEM_PROMPT).toMatch(/Do not quote them, do not paraphrase a specific passage/);
+    expect(AUTHORING_SYSTEM_PROMPT).toMatch(/never give a chapter, section or page number/);
+    expect(AUTHORING_SYSTEM_PROMPT).not.toMatch(/in chapter \d/);
   });
 
   it("is not the prayer prompt: that one asks for a prayer as JSON", () => {

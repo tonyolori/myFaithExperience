@@ -52,8 +52,22 @@ export class LicenceViolationError extends Error {
 /** Shortest run of shared words treated as a quotation rather than a coincidence. */
 export const MIN_QUOTE_WORDS = 8;
 
+/**
+ * Words for comparison: lower case, footnote markers dropped, apostrophes of
+ * every kind removed, all other punctuation turned to spaces. The World English Bible writes "Don’t"
+ * with a curly apostrophe and models usually type "Don't"; comparing them as
+ * written flagged a correct quotation as invented.
+ */
 function tokens(text: string): string[] {
-  return words(text.toLowerCase().replace(/[^\p{L}\p{N}\s']/gu, " "));
+  return words(
+    text
+      .toLowerCase()
+      // Footnote markers are the editor's, not the author's: "help me,(1) for
+      // many thoughts" quoted without its "(1)" is still a faithful quotation.
+      .replace(/\(\d{1,3}\)|\[\d{1,3}\]/g, " ")
+      .replace(/['\u2018\u2019`]/g, "")
+      .replace(/[^\p{L}\p{N}\s]/gu, " "),
+  );
 }
 
 function shingleSet(text: string, n: number): Set<string> {
@@ -100,11 +114,16 @@ export function findVerbatimQuotes(
   return quotes;
 }
 
-/** Text inside straight or curly double quotes, and inside markdown blockquotes. */
+/**
+ * Text inside double quotes, straight or curly, and inside markdown
+ * blockquotes. Curly quotes matter most: they are what the model writes, and
+ * a first version of this matched only straight ones, so an invented
+ * quotation in curly quotes would have gone unchecked.
+ */
 export function quotedSpans(output: string): string[] {
   const spans: string[] = [];
-  for (const match of output.matchAll(/[""]([^""]{12,})[""]|"([^"]{12,})"/g)) {
-    spans.push((match[1] ?? match[2]).trim());
+  for (const match of output.matchAll(/[\u201c"]([^\u201c\u201d"]{12,})[\u201d"]/g)) {
+    spans.push(match[1].trim());
   }
   for (const line of output.split("\n")) {
     const quote = /^\s*>\s?(.{12,})$/.exec(line);

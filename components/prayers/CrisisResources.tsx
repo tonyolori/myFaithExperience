@@ -2,8 +2,9 @@ import { IconPhone } from "@tabler/icons-react";
 
 /**
  * Shown alongside a prayer when the request suggests the person may be in
- * danger or thinking of harming themselves. Irish lines first, then
- * international. Numbers checked September 2026.
+ * danger or thinking of harming themselves. Nigerian lines first, then
+ * international. Numbers taken from findahelpline.com and mytherapist.ng in
+ * October 2026; confirm each by calling it before launch.
  */
 export default function CrisisResources() {
   return (
@@ -18,42 +19,44 @@ export default function CrisisResources() {
         </h3>
       </div>
       <p className="mt-2.5 text-[15px] leading-relaxed text-sand-ink">
-        If you&rsquo;re in immediate danger, call <strong>112</strong> or{" "}
-        <strong>999</strong>. Someone is also ready to listen, any hour:
+        If you&rsquo;re in immediate danger, call <strong>112</strong>, free
+        from any phone. Someone is also ready to listen:
       </p>
       <ul className="mt-4 flex flex-col gap-2 text-[15px] leading-relaxed text-walnut">
         <li>
-          <strong>Samaritans</strong> (Ireland &amp; UK) &mdash; call{" "}
-          <a href="tel:116123" className="text-sand-ink">
-            116 123
+          <strong>SURPIN</strong> (suicide and crisis support) &mdash; call{" "}
+          <a href="tel:08000787746" className="text-sand-ink">
+            0800 078 7746
           </a>
           , free, 24 hours
         </li>
         <li>
-          <strong>Pieta</strong> (self-harm and suicide, Ireland) &mdash; call{" "}
-          <a href="tel:1800247247" className="text-sand-ink">
-            1800 247 247
-          </a>{" "}
-          or text HELP to 51444
-        </li>
-        <li>
-          <strong>Text About It</strong> (Ireland) &mdash; text HELLO to 50808
-        </li>
-        <li>
-          <strong>Women&rsquo;s Aid</strong> (Ireland) &mdash; call{" "}
-          <a href="tel:1800341900" className="text-sand-ink">
-            1800 341 900
-          </a>
-          , 24 hours
-        </li>
-        <li>
-          <strong>Childline</strong> (Ireland, under 18) &mdash; call{" "}
-          <a href="tel:1800666666" className="text-sand-ink">
-            1800 66 66 66
+          <strong>MANI</strong> (Mentally Aware Nigeria Initiative) &mdash;
+          call or text{" "}
+          <a href="tel:08091116264" className="text-sand-ink">
+            0809 111 6264
           </a>
         </li>
         <li>
-          <strong>Outside Ireland</strong> &mdash;{" "}
+          <strong>Women Safe House</strong> (domestic violence) &mdash; call{" "}
+          <a href="tel:+2348121133399" className="text-sand-ink">
+            0812 113 3399
+          </a>
+          ; in Lagos, the Domestic and Sexual Violence Agency on{" "}
+          <a href="tel:08000333333" className="text-sand-ink">
+            0800 0333 333
+          </a>
+          , free, 24 hours
+        </li>
+        <li>
+          <strong>Cece Yara Child Helpline</strong> (under 18) &mdash; call{" "}
+          <a href="tel:08008008001" className="text-sand-ink">
+            0800 800 8001
+          </a>
+          , free, 24 hours
+        </li>
+        <li>
+          <strong>Outside Nigeria</strong> &mdash;{" "}
           <a
             href="https://findahelpline.com"
             target="_blank"

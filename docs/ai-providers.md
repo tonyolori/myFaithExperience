@@ -66,8 +66,32 @@ Status → kind, for both vendors: 429 → `rate_limit`; 408 and SDK timeouts �
 | `quality` | `deepseek-v4-pro`, server default thinking  | `claude-opus-5`            |
 | Override  | `DEEPSEEK_MODEL_FAST`, `DEEPSEEK_MODEL_QUALITY` | `ANTHROPIC_MODEL_FAST`, `ANTHROPIC_MODEL_QUALITY` |
 
-`/api/prayer` uses `fast`. Nothing uses `quality` yet; it exists so the next
-feature has somewhere to go without touching the adapters.
+`/api/prayer` uses `fast`. The local authoring tool and the evals use
+`quality` (see [retrieval.md](./retrieval.md)).
+
+Each tier has its own per-attempt timeout (`DEFAULT_TIMEOUTS` in
+`lib/ai/types.ts`):
+
+| Tier | Timeout per attempt | Why |
+| --- | --- | --- |
+| `fast` | 25 s | A person is waiting on a web request; give up and let the retry policy try again |
+| `quality` | 240 s | Local drafting on a reasoning model. A measured draft took 70 s, most of it thinking; the original 25 s cut every draft off |
+
+### Reasoning counts against `max_tokens` on DeepSeek
+
+**Not in DeepSeek's documentation, found by measurement on 2026-09-19.** With
+thinking on, which is the default and what `quality` uses, the reasoning
+tokens are taken out of `max_tokens`. An authoring draft sent with
+`max_tokens: 2048` spent all 2,048 on reasoning and came back with an empty
+answer: `finish_reason: "length"`, `reasoning_tokens: 2048`. With room, the
+same request reasoned for about 4,700 tokens and answered in about 480.
+
+`maxTokens` in `CompleteArgs` means the length of the *answer* for every
+provider. So on the `quality` tier the DeepSeek adapter adds
+`THINKING_ALLOWANCE` (12,000 tokens) to `max_tokens`, and no call site needs
+to know which vendor thinks aloud. The cost is small: output on
+`deepseek-v4-pro` is $1.98–3.96 per million tokens, so a draft's reasoning
+costs about two cents at most.
 
 DeepSeek names were checked against <https://api-docs.deepseek.com> on
 2026-09-17. **Two details differ from the migration brief**, and the code
@@ -172,18 +196,23 @@ prayer**, or about $0.20/day at the default daily cap of 500. The Anthropic
 fallback on Haiku 4.5 is about $0.002 per prayer. Set a spend alert in
 whichever console is live; the daily cap in `PRAYER_DAILY_CAP` is the hard stop.
 
-## Data residency (read before opening Rooted to EU users)
+## Data residency (Rooted serves Nigeria)
 
-This build assumes a sandbox with no EU end users, so there is no
-data-residency constraint on where the model runs. That will change if Rooted
-is opened to EU users: `POST /api/prayer` carries free text about a person's
-religious beliefs and often their health, which is special-category data
-under GDPR, and DeepSeek's hosted API runs outside the EU. When that day
-comes, the provider abstraction is what makes the change cheap: point the
-user-facing path at an EU-hosted endpoint (a different `DEEPSEEK_BASE_URL`,
-or `AI_PROVIDER=anthropic` with an EU inference region, or a new adapter),
-confirm the vendor's data-processing terms, and run the re-tests above.
-Nothing outside `lib/ai/` needs to change.
+`POST /api/prayer` carries free text about a person's religious beliefs and
+often their health: sensitive personal data under section 30 of the Nigeria
+Data Protection Act 2023. Neither vendor processes it in Nigeria. DeepSeek's
+hosted API runs in China and Anthropic's in the US, so every prayer request is
+a cross-border transfer under sections 41–43. That needs an adequate level of
+protection at the recipient, or the person's informed consent to the transfer.
+In practice that means a clear notice on the prayer box, and a check of the
+vendor's data-processing terms. Anthropic publishes a DPA; confirm what
+DeepSeek offers before relying on it.
+
+The provider abstraction keeps a change of vendor cheap. Point the
+user-facing path at another endpoint (a different `DEEPSEEK_BASE_URL`,
+`AI_PROVIDER=anthropic`, or a new adapter for a host nearer Nigeria), then run
+the re-tests above. Nothing outside `lib/ai/` needs to change. See "Privacy in
+Nigeria" in the README for the rest of the picture.
 
 ## Adding a provider
 

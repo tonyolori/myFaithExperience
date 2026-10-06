@@ -27,8 +27,12 @@ export interface ParsedDraft {
 }
 
 export class DraftParseError extends Error {
-  constructor(missing: string) {
-    super(`The model's reply was missing <${missing}>. Expected the tags the prompt asks for.`);
+  constructor(missing: string | null) {
+    super(
+      missing === null
+        ? "The model's reply was empty. With a reasoning model this usually means its output budget ran out while it was still thinking."
+        : `The model's reply was missing <${missing}>. Expected the tags the prompt asks for.`,
+    );
     this.name = "DraftParseError";
   }
 }
@@ -56,6 +60,7 @@ export function tidyAnswer(raw: string): string {
 }
 
 export function parseDraft(text: string): ParsedDraft {
+  if (!text.trim()) throw new DraftParseError(null);
   const answer = tag(text, "answer");
   if (answer === null) throw new DraftParseError("answer");
   const title = tag(text, "title");
@@ -104,9 +109,22 @@ export function checkCitations(
   return { used, unknown, valid: true, reason: null };
 }
 
+/**
+ * Further reading may name books the model was given no text from, so it may
+ * say nothing about where in them anything is: a chapter or page number there
+ * can only have come from the model's memory. Each offending line is returned.
+ */
+const LOCATION = /\b(?:chapters?|ch\.|sections?|pages?|pp?\.)\s*[\divxlc]+\b/i;
+
+export function ungroundedLocations(draft: ParsedDraft): string[] {
+  return draft.furtherReading.filter((line) => LOCATION.test(line));
+}
+
 export interface DraftResult {
   draft: ParsedDraft;
   citations: CitationReport;
+  /** Further-reading lines that name a chapter or page nobody supplied. */
+  locations: string[];
   licence: LicenceViolation[];
   words: number;
   /** Slugs of the sources actually cited, for the frontmatter. */
@@ -125,13 +143,15 @@ export function reviewDraft(
   const cited = citationReport.used
     .map((key) => citations.get(key)?.sourceSlug)
     .filter((slug): slug is string => Boolean(slug));
+  const locations = ungroundedLocations(draft);
   return {
     draft,
     citations: citationReport,
+    locations,
     licence,
     words: countWords(draft.answer),
     sources: [...new Set(cited)].sort(),
-    valid: citationReport.valid && licence.length === 0,
+    valid: citationReport.valid && licence.length === 0 && locations.length === 0,
   };
 }
 
@@ -196,6 +216,9 @@ export function renderMdx(options: RenderOptions): string {
   const problems = [
     ...(result.citations.valid ? [] : [`> **Citation problem:** this draft ${result.citations.reason}.`]),
     ...result.licence.map((violation) => `> **Licence problem (${violation.kind}):** ${violation.detail}`),
+    ...result.locations.map(
+      (line) => `> **Ungrounded detail:** further reading gives a chapter or page nobody supplied: "${line}"`,
+    ),
     ...(result.words < MIN_WORDS || result.words > MAX_WORDS
       ? [`> **Length:** ${result.words} words; the voice guide asks for ${MIN_WORDS}–${MAX_WORDS}.`]
       : []),

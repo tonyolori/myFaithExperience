@@ -444,8 +444,9 @@ enabled = true
 # Per-remote overrides, applied with `supabase config push` (CI) — never click-edited.
 # ---------------------------------------------------------------------------
 [remotes.production]
-# Supabase project ref of the EU (Ireland, eu-west-1) project. Not a secret.
-project_id = "your-project-ref"
+# Supabase project ref of the EU (Ireland, eu-west-1) project. Rooted serves
+# supabase/.env holds a placeholder of the right shape.
+project_id = "env(SUPABASE_PROJECT_REF)"
 
 [remotes.production.auth]
 site_url = "https://rooted.ie"

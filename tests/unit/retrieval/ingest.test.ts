@@ -9,6 +9,7 @@ import {
   buildDrafts,
   embedInput,
   planIngest,
+  readAllPages,
   readSourceText,
   sourceFiles,
 } from "@/lib/retrieval/ingest";
@@ -205,5 +206,32 @@ describe("planIngest", () => {
     }));
     const plan = planIngest(drafts, existing, { model: "BAAI/bge-m3", fingerprints });
     expect(plan.toDelete).toEqual([3, 4]);
+  });
+});
+
+describe("readAllPages", () => {
+  it("keeps asking until a short page, so nothing past the API's row cap is missed", async () => {
+    const all = Array.from({ length: 2345 }, (_, ordinal) => ({ ordinal }));
+    const requests: [number, number][] = [];
+    // Behaves like PostgREST with max_rows = 1000: honours the range, never returns more.
+    const rows = await readAllPages(async (from, to) => {
+      requests.push([from, to]);
+      return all.slice(from, Math.min(to + 1, from + 1000));
+    });
+    expect(rows).toHaveLength(2345);
+    expect(requests).toEqual([
+      [0, 999],
+      [1000, 1999],
+      [2000, 2999],
+    ]);
+  });
+
+  it("stops after one request when everything fits", async () => {
+    let calls = 0;
+    await readAllPages(async () => {
+      calls++;
+      return [{ ordinal: 0 }];
+    });
+    expect(calls).toBe(1);
   });
 });

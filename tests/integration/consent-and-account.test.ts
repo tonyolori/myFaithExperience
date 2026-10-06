@@ -33,13 +33,22 @@ describe.skipIf(!configured)("consent — answers never persist without it", () 
     expect(error).toBeNull();
     expect(stamp).toBeTruthy();
 
-    const row = { ...sampleRows(u.id).assessments, updated_at: new Date(Date.now() + 1000).toISOString() };
+    const row: Record<string, unknown> = {
+      ...sampleRows(u.id).assessments,
+      updated_at: new Date(Date.now() + 1000).toISOString(),
+    };
     const { error: upsertError } = await u.client
       .from("assessments")
       .upsert(row, { onConflict: "id" });
     expect(upsertError).toBeNull();
-    const { data: withAnswers } = await u.client.from("assessments").select("answers");
-    expect(withAnswers?.every((r) => r.answers !== null)).toBe(true);
+    // Only the row written after consent: the previous test's row was stored
+    // without consent, and correctly stays NULL.
+    const { data: withAnswers } = await u.client
+      .from("assessments")
+      .select("answers")
+      .eq("id", String(row.id))
+      .single();
+    expect(withAnswers?.answers).toEqual(row.answers);
 
     const { error: revokeError } = await u.client.rpc("set_answers_consent", { granted: false });
     expect(revokeError).toBeNull();

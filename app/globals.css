@@ -12,7 +12,7 @@
   --color-sand-ink: #8c6e52;
   --color-sage-ink: #4a7a5a;
   --color-lavender-ink: #7a5a9a;
-  --color-amber-ink: #a0722a;
+  --color-amber-ink: #8a6122;
   --color-walnut: #3d3530;
   --color-warmgray: #7a6e68;
 
@@ -26,7 +26,7 @@
   --color-amber-sel: #f5e7d5;
 
   /* Primary button */
-  --color-primary: #a0722a;
+  --color-primary: #976a26;
   --color-primary-hover: #8c6e52;
 
   --font-sans: var(--font-karla), "Helvetica Neue", Helvetica, sans-serif;
@@ -52,30 +52,32 @@
   padding-inline: clamp(20px, 5vw, 72px);
 }
 
-body {
-  margin: 0;
-  background: #ffffff;
-  color: var(--color-walnut);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-}
+@layer base {
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: var(--color-walnut);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
 
-h1,
-h2,
-h3,
-h4,
-blockquote {
-  text-wrap: pretty;
-}
+  h1,
+  h2,
+  h3,
+  h4,
+  blockquote {
+    text-wrap: pretty;
+  }
 
-a {
-  color: var(--color-sand-ink);
-  text-decoration: none;
-}
+  a {
+    color: var(--color-sand-ink);
+    text-decoration: none;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-sand-ink);
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 2px solid var(--color-sand-ink);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

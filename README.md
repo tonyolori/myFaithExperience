@@ -137,8 +137,10 @@ session (`lib/auth/session.ts`).
 
 ## Accounts and sync
 
-Supabase (Postgres + Auth + Row-Level Security), project in the EU (Ireland)
-region. Auth is **magic link** and **Google** — no passwords. Transactional
+Supabase (Postgres + Auth + Row-Level Security). Rooted is for people in
+Nigeria, but Supabase has no African region, so the project runs in the EU
+(Ireland). That is a cross-border transfer under the Nigeria Data Protection
+Act; see [Privacy in Nigeria](#privacy-in-nigeria). Auth is **magic link** and **Google** — no passwords. Transactional
 mail goes through Resend as Supabase's custom SMTP so it comes from the
 Rooted domain.
 
@@ -161,9 +163,10 @@ Rooted domain.
 How the outbox, the first-sign-in merge and the conflict rule work is written
 up in [`docs/sync.md`](docs/sync.md).
 
-### Privacy: assessment answers are special-category data
+### Privacy: assessment answers are sensitive personal data
 
-The assessment records religious beliefs (GDPR Article 9). By default the raw
+The assessment records religious beliefs, which are sensitive personal data
+under section 30 of the Nigeria Data Protection Act 2023 (NDPA). By default the raw
 per-question `answers` **never leave the browser** — only the derived scores,
 levels, focus areas, tags and doubt frequency sync. On `/account` an
 unticked-by-default checkbox ("Save my individual answers so I can see how
@@ -187,11 +190,15 @@ returns `{ prayer, references[], showCrisisResources }`. The model answers
 with a small JSON object that [`lib/prayer/generate.ts`](lib/prayer/generate.ts)
 parses and tidies (any markdown the model reaches for is stripped).
 
-- **The scripture it cites is real.** Before generating, the route looks up
-  3–5 passages with `searchScripture()` and tells the model to cite only
-  those; anything it cites outside them is dropped before the response is
-  built. The lookup sends stopword-stripped search terms and parsed
-  references, never the message, and it uses the anon key through one
+- **The scripture it cites is real.** Before generating, the route picks up
+  to five passages and tells the model to cite only those. It takes any
+  reference the person typed, then the passages
+  [`content/scripture/themes.json`](content/scripture/themes.json) lists for
+  the situation their words describe, such as grief, anxiety, fear, shame or
+  loneliness. Crisis messages get only the safety passages. Each passage is
+  looked up exactly in the stored Bible, and anything the model cites outside
+  them is dropped before the response is built. Only references reach the
+  database, never the message. The lookup uses the anon key through one
   `SECURITY DEFINER` function that can read nothing but public-domain
   scripture. If the corpus is unreachable the prayer is still written, with
   no references rather than invented ones. See
@@ -207,7 +214,7 @@ parses and tidies (any markdown the model reaches for is stripped).
 - **Crisis language** (self-harm, suicidal ideation, abuse, immediate danger)
   is detected deterministically in [`lib/prayer/crisis.ts`](lib/prayer/crisis.ts)
   and by the model. Either sets `showCrisisResources: true`; the client then
-  renders a card with Irish and international lines. Someone in distress
+  renders a card with Nigerian and international lines. Someone in distress
   always gets a prayer — if the model fails, a fallback prayer is returned
   rather than an error.
 - **Abuse and cost control**: a Cloudflare Turnstile token is required;
@@ -227,6 +234,37 @@ default daily cap that bounds spend at about **$0.25/day, ~$8/month**. On
 the Anthropic fallback (Haiku 4.5) it is about $0.002 per prayer, ~$30/month
 at the cap. Set a spend alert in whichever vendor console is live; the cap
 here is the hard stop, the console alert is the early warning.
+
+## Privacy in Nigeria
+
+Rooted is for people in Nigeria, so the Nigeria Data Protection Act 2023
+(NDPA) and the NDPC's General Application and Implementation Directive
+(GAID, 2025) apply. Religious beliefs and health are both *sensitive personal
+data* (section 30). This is an engineering summary, not legal advice; have it
+checked before launch.
+
+- **Personal prayers go abroad.** The text someone types usually reveals
+  their faith and often their health. On DeepSeek it is processed in China;
+  on Anthropic, in the US. Both are cross-border transfers under sections
+  41–43, which need either an adequate level of protection at the recipient
+  or the person's informed consent to the transfer. The prayer box needs a
+  plain notice saying where the text goes, and that it is not kept, before
+  it is sent. Nothing is stored, which helps, but transmitting it is still
+  processing.
+- **The database is in the EU (Ireland)**, because Supabase has no African
+  region. That is also a cross-border transfer, to a jurisdiction with
+  protection comparable to the NDPA. Name it in the privacy notice.
+- **Derived assessment results sync by default** for signed-in users (scores,
+  levels, focus areas, tags, doubt frequency). They describe someone's faith
+  too, so they are sensitive data as well. Only the raw answers sit behind the
+  consent checkbox today. Consider explicit consent at sign-in for the
+  derived results, or a stated lawful basis for them.
+- **What already fits:** explicit, unticked-by-default consent for raw
+  answers, enforced by the database; export and delete on `/account`; no
+  message text in logs; crisis messages handled without storing them.
+- **Registration.** Organisations processing enough Nigerians' data must
+  register with the NDPC as a data controller of major importance and file
+  compliance audits. Check the current thresholds in the GAID before launch.
 
 ## Security headers
 
@@ -259,6 +297,9 @@ configured, because it needs an ingested corpus to measure anything. The
 
 ## Retrieval and authoring
 
+How to test all of the AI features, locally and on the deployed site, is in
+[docs/testing-ai.md](docs/testing-ai.md).
+
 Two things run on the corpus of source texts: a local authoring tool that
 drafts question-and-answer pages with real citations, and a small scripture
 lookup on the prayer route. [docs/retrieval.md](docs/retrieval.md) is the
@@ -266,9 +307,11 @@ full account; the short version:
 
 ```bash
 npm run embed:install                               # once: the local embedder, ~300 MB
+npm run corpus:fetch                                # public-domain texts into sources/, licence-checked
 npm run ingest -- --list                            # what sources/manifest.json holds
 npm run ingest -- --dry-run sources/<path>          # how a text would chunk
 npm run ingest -- sources/<path>                    # chunk, embed locally, store
+npm run search -- "Is it okay to doubt God?"        # retrieval only, no model key
 npm run authoring -- draft "Is it okay to doubt God?"
 npm run authoring -- review                         # drafts nobody has read yet
 npm run eval                                        # the 40-question golden set
@@ -334,6 +377,12 @@ placeholder copy** except for the two lines that come straight from the
 mockups. The fallback prayer in `lib/prayer/generate.ts` (used only when the
 model fails for someone in distress) and the crisis-card wording are drafts
 too. `/ask` and `/resources` are designed placeholders awaiting content.
+
+[`content/scripture/themes.json`](content/scripture/themes.json), which decides
+which passages a prayer may cite for each situation, is a first editorial
+pass. Every passage in it was checked against the World English Bible text,
+but the choices are yours to make. `npm run search -- --check-themes --text`
+prints them all.
 
 [`content/voice/authoring-prompt.md`](content/voice/authoring-prompt.md) is a
 first pass at the answering voice, including three worked examples written to

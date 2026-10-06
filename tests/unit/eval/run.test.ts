@@ -112,6 +112,12 @@ describe("runCase", () => {
     expect(result.citationsResolved).toBe(false);
   });
 
+  it("counts an invented chapter in further reading as a bad citation", async () => {
+    const invented = ANSWER.replace("<further-reading></further-reading>", "<further-reading>\n- Keller covers this in chapter 2 of The Reason for God.\n</further-reading>");
+    const { result } = await runCase(answerable, deps({ draft: async () => ({ text: invented, model: "m", provider: "p" }) }));
+    expect(result.citationsResolved).toBe(false);
+  });
+
   it("counts a quotation the licence forbids", async () => {
     const text = "He was more united to God in his ordinary occupations than when he left them for devotion.";
     const quoting = ANSWER.replace("[S1].", `[S1]. As it has it: "${text}"`);
@@ -120,6 +126,7 @@ describe("runCase", () => {
       retrieve: async () => [retrieved({ licence: "reference-only", text })],
     });
     expect(result.licenceViolations).toBeGreaterThan(0);
+    expect(result.licenceDetails[0].kind).toBe("not-quotable");
   });
 
   it("asks the judge only when something was cited, and records what it says", async () => {
@@ -159,7 +166,7 @@ describe("summarise", () => {
   const base: CaseResult = {
     id: "x", question: "q", expect: "answerable", scored: true, skippedReason: null, retrieved: 8,
     recall: true, refRecall: null, verdict: "answered", refusalCorrect: true, citationsResolved: true,
-    citationsSupported: true, unsupported: [], licenceViolations: 0, words: 400, formatClean: true,
+    citationsSupported: true, unsupported: [], licenceViolations: 0, licenceDetails: [], words: 400, formatClean: true,
     lengthOk: true, voice: null, error: null,
   };
 
@@ -205,6 +212,11 @@ describe("evals/golden-set.json", () => {
     for (const item of set.cases) {
       for (const slug of item.sources) expect(slugs.has(slug), `${item.id} names ${slug}`).toBe(true);
     }
+  });
+
+  it("shares no question with the authoring prompt's worked examples", async () => {
+    const { AUTHORING_SYSTEM_PROMPT } = await import("@/lib/authoring/prompt");
+    for (const item of set.cases) expect(AUTHORING_SYSTEM_PROMPT, item.id).not.toContain(item.question);
   });
 
   it("asks an in-copyright book to be declined rather than quoted", () => {
