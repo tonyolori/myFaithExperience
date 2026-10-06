@@ -1,7 +1,7 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
-/** Per-client and per-IP allowance for /api/prayer. */
+/** Per-client and per-IP allowance for /api/prayer; overridable via PRAYER_HOURLY_LIMIT. */
 export const PRAYERS_PER_HOUR = 5;
 /** Hard cap across all users per UTC day; overridable via PRAYER_DAILY_CAP. */
 export const DEFAULT_DAILY_CAP = 500;
@@ -30,6 +30,11 @@ export function dailyCap(): number {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : DEFAULT_DAILY_CAP;
 }
 
+export function prayersPerHour(): number {
+  const n = Number(process.env.PRAYER_HOURLY_LIMIT);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : PRAYERS_PER_HOUR;
+}
+
 export function utcDay(now = new Date()): string {
   return now.toISOString().slice(0, 10);
 }
@@ -49,7 +54,7 @@ export function upstashLimits(
   const mk = (prefix: string) =>
     new Ratelimit({
       redis,
-      limiter: Ratelimit.slidingWindow(PRAYERS_PER_HOUR, "1 h"),
+      limiter: Ratelimit.slidingWindow(prayersPerHour(), "1 h"),
       prefix,
       analytics: false,
     });
@@ -84,7 +89,7 @@ export function memoryLimits(now: () => number = Date.now): PrayerLimits {
   const hit = (key: string): LimitResult => {
     const t = now();
     const recent = (windows.get(key) ?? []).filter((x) => t - x < HOUR);
-    if (recent.length >= PRAYERS_PER_HOUR) {
+    if (recent.length >= prayersPerHour()) {
       windows.set(key, recent);
       return { success: false, reset: recent[0] + HOUR };
     }

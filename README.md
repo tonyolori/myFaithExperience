@@ -218,8 +218,8 @@ parses and tidies (any markdown the model reaches for is stripped).
   always gets a prayer — if the model fails, a fallback prayer is returned
   rather than an error.
 - **Abuse and cost control**: a Cloudflare Turnstile token is required;
-  Upstash Redis rate-limits to 5 per hour per guest id (or user id when
-  signed in) and per IP; a hard daily cap across all users
+  Upstash Redis rate-limits to 5 per hour (`PRAYER_HOURLY_LIMIT`) per guest id
+  (or user id when signed in) and per IP; a hard daily cap across all users
   (`PRAYER_DAILY_CAP`, default 500) returns 503 once hit and fires one alert
   (error log + optional `ALERT_WEBHOOK_URL`). Guests may use the feature —
   there is no sign-in wall. Input is capped at 1,000 characters.

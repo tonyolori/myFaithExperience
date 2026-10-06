@@ -445,12 +445,19 @@ enabled = true
 # ---------------------------------------------------------------------------
 [remotes.production]
 # Supabase project ref of the EU (Ireland, eu-west-1) project. Faith Experience serves
-# supabase/.env holds a placeholder of the right shape.
+# Nigeria; Supabase has no African region. Not a secret, but read from the
+# environment: the CLI validates this value on every command, including
+# `supabase start`, and rejects anything that is not a 20-letter ref. CI's
+# production job sets the real one; locally supabase/.env holds a placeholder
+# of the right shape.
 project_id = "env(SUPABASE_PROJECT_REF)"
 
 [remotes.production.auth]
-site_url = "https://myfaithexperience.example"
-additional_redirect_urls = ["https://myfaithexperience.example/auth/callback", "https://www.myfaithexperience.example/auth/callback"]
+# The Vercel URL until a domain is chosen. The wildcard admits every URL Vercel
+# gives this project (the project alias and each deployment's own URL), with
+# any path and query, so /auth/callback?next=… is accepted from all of them.
+site_url = "https://my-faith-experience-tonys-projects-7b54fc66.vercel.app"
+additional_redirect_urls = ["https://my-faith-experience-tonys-projects-7b54fc66.vercel.app/**", "https://*-tonys-projects-7b54fc66.vercel.app/**"]
 
 [remotes.production.auth.email.smtp]
 # Resend as custom SMTP: https://resend.com/docs/send-with-supabase-smtp
@@ -459,5 +466,6 @@ host = "smtp.resend.com"
 port = 465
 user = "resend"
 pass = "env(RESEND_API_KEY)"
+# Placeholder until a domain is chosen and verified in Resend.
 admin_email = "hello@myfaithexperience.example"
 sender_name = "Faith Experience"

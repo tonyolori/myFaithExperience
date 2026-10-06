@@ -104,6 +104,21 @@ describe("POST /api/prayer", () => {
     expect((await res.json()).error).toBe(MESSAGES.rateLimited);
   });
 
+  it("PRAYER_HOURLY_LIMIT overrides the hourly threshold", async () => {
+    process.env.PRAYER_HOURLY_LIMIT = "2";
+    try {
+      const handler = createPrayerHandler(makeDeps());
+      for (let i = 0; i < 2; i++) {
+        const res = await handler(request(good(), { "x-forwarded-for": `10.0.1.${i}` }));
+        expect(res.status).toBe(200);
+      }
+      const res = await handler(request(good(), { "x-forwarded-for": "10.0.1.99" }));
+      expect(res.status).toBe(429);
+    } finally {
+      delete process.env.PRAYER_HOURLY_LIMIT;
+    }
+  });
+
   it("returns 429 after the hourly threshold per IP even with fresh guest ids", async () => {
     const handler = createPrayerHandler(makeDeps());
     for (let i = 0; i < PRAYERS_PER_HOUR; i++) {

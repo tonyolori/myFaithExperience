@@ -149,7 +149,7 @@ The response is `{ "prayer": "...", "references": [...], "showCrisisResources": 
 
 | Test | How | Expect |
 | --- | --- | --- |
-| Rate limit | Six prayers within an hour | The sixth is HTTP 429 with a `retry-after` header. The dev limiter allows 5 per hour per browser and per IP; restarting `npm run dev` resets it. With curl, a new `clientId` plus a different `X-Forwarded-For` header also gets a fresh allowance |
+| Rate limit | Six prayers within an hour (or one more than `PRAYER_HOURLY_LIMIT`) | The sixth is HTTP 429 with a `retry-after` header. The dev limiter allows 5 per hour per browser and per IP; restarting `npm run dev` resets it. With curl, a new `clientId` plus a different `X-Forwarded-For` header also gets a fresh allowance |
 | Daily cap | Set `PRAYER_DAILY_CAP=2` in `.env.local`, restart, ask three times | The third is HTTP 503 with the "reached today's limit" message |
 | No key | Blank `DEEPSEEK_API_KEY`, restart | HTTP 503, and one log line naming `DEEPSEEK_API_KEY` |
 | Scripture unavailable | `docker stop supabase_rest_myfaithexperience`, ask for a prayer, then `docker start supabase_rest_myfaithexperience` | The prayer still arrives with **no** references, never invented ones, and the log shows `scripture_search_failed` |
