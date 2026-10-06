@@ -1,4 +1,4 @@
-# How Rooted's AI features work, and how they were tested
+# How Faith Experience's AI features work, and how they were tested
 
 A plain-language account of the pipeline: what each part is for, what the
 technical words mean, how a prayer and a drafted answer are made, and every
@@ -10,7 +10,7 @@ step taken to test it. The reference documents are
 
 A language model will happily write something that sounds right and isn't:
 a verse that doesn't exist, or a quotation from a book it half-remembers.
-Rooted doesn't let it. Before the model writes anything, the site finds real
+Faith Experience doesn't let it. Before the model writes anything, the site finds real
 passages in its own library and hands them over with the question. The model
 may only use what it was given. Afterwards, the site checks that every
 reference and every quotation really came from those passages, and it
@@ -21,13 +21,13 @@ model. The library does the knowing, and the model does the writing.
 
 | Term | What it means here |
 | --- | --- |
-| **Corpus** | The library the answers come from. For Rooted, that is the World English Bible, Brother Lawrence, Augustine's *Confessions*, à Kempis, Spurgeon's *Morning and Evening*, the Westminster Shorter Catechism and Rooted's own prayers. It lives in the database, not in the model. |
+| **Corpus** | The library the answers come from. For Faith Experience, that is the World English Bible, Brother Lawrence, Augustine's *Confessions*, à Kempis, Spurgeon's *Morning and Evening*, the Westminster Shorter Catechism and Faith Experience's own prayers. It lives in the database, not in the model. |
 | **Source** | One book or collection in the corpus. Each one is listed in `sources/manifest.json` with its licence. |
 | **Licence tier** | What we're allowed to do with a source. *Public domain* and *own* can be quoted freely, and *licensed* within recorded limits. *Reference-only* means an in-copyright book like Keller's: it is never stored, only named. |
 | **Chunk** | A piece of a source, about a page of prose or a short passage of scripture, cut at natural breaks such as chapters, paragraphs and verses. Chunks are what gets searched, handed to the model and cited. |
 | **Token** | The unit models count text in, roughly three-quarters of a word. It is used to size chunks and it is what API usage is billed in. |
 | **Embedding** | A list of 1,024 numbers that captures what a piece of text *means*. Texts about the same thing get similar numbers, even with no words in common, so "I can't sleep for worry" lands near "in nothing be anxious". |
-| **Embedding model** | The program that turns text into those numbers. Rooted uses **BGE-M3**, an open model from the Beijing Academy of AI that runs on your own computer. That is why about 2 GB was downloaded into `.models/`. It is a different kind of model from DeepSeek: it can't write anything, it only measures meaning. |
+| **Embedding model** | The program that turns text into those numbers. Faith Experience uses **BGE-M3**, an open model from the Beijing Academy of AI that runs on your own computer. That is why about 2 GB was downloaded into `.models/`. It is a different kind of model from DeepSeek: it can't write anything, it only measures meaning. |
 | **Why local** | DeepSeek, the model that writes, offers no embedding service. Running BGE-M3 locally costs nothing and needs no key. It is only needed when adding books or searching the corpus from your computer, never on the live website. |
 | **Vector / pgvector** | "Vector" is the technical word for the list of numbers. pgvector is the database extension that stores vectors and finds the nearest ones quickly. |
 | **Vector search** | "Find the chunks whose meaning is closest to this question." It is good at paraphrase and weak on names and exact references. |
@@ -44,7 +44,7 @@ model. The library does the knowing, and the model does the writing.
 | **RLS** | Row-level security, the database's own access rules. The corpus tables deny everything to the browser. The site can call exactly one function, which returns public-domain scripture and nothing else. |
 | **Anon key / service-role key** | Two database passwords. The *anon* key is safe in the browser, because RLS limits it. The *service-role* key bypasses RLS and is only used by the tools on your computer, never by the website. |
 | **Golden set / eval** | Forty test questions with known right answers, including ten the library *can't* answer. `npm run eval` measures how the whole pipeline does on them. |
-| **Judge** | A second, cheap model call during an eval that grades a draft: does each cited passage really support its sentence, and does it sound like Rooted? |
+| **Judge** | A second, cheap model call during an eval that grades a draft: does each cited passage really support its sentence, and does it sound like Faith Experience? |
 
 ## How a prayer is made
 

@@ -13,7 +13,7 @@ const script = path.resolve("scripts/check-reviewed.mjs");
 const temporary: string[] = [];
 
 function corpus(files: Record<string, string>): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "rooted-gate-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "myfaithexperience-gate-"));
   temporary.push(root);
   for (const [name, body] of Object.entries(files)) {
     const full = path.join(root, name);

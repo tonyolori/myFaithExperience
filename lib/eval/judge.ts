@@ -11,7 +11,7 @@ import type { Judgement } from "./types";
  *
  * Length and markdown are measured in code, because they can be. What is
  * left is whether a cited passage actually supports the sentence it is
- * attached to, and whether the prose sounds like Rooted. Both need judgement,
+ * attached to, and whether the prose sounds like Faith Experience. Both need judgement,
  * so both are asked of a model with the rubric in front of it.
  *
  * It runs on the `fast` tier: this is a grader, not an author, and it runs

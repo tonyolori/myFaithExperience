@@ -53,8 +53,8 @@ export function upstashLimits(
       prefix,
       analytics: false,
     });
-  const client = mk("rooted:prayer:client");
-  const ip = mk("rooted:prayer:ip");
+  const client = mk("myfaithexperience:prayer:client");
+  const ip = mk("myfaithexperience:prayer:ip");
   return {
     async perClient(key) {
       const r = await client.limit(key);
@@ -66,7 +66,7 @@ export function upstashLimits(
     },
     async daily() {
       const cap = dailyCap();
-      const key = `rooted:prayer:daily:${utcDay()}`;
+      const key = `myfaithexperience:prayer:daily:${utcDay()}`;
       const count = await redis.incr(key);
       if (count === 1) await redis.expire(key, 2 * 86_400);
       return { allowed: count <= cap, crossed: count === cap + 1, count };

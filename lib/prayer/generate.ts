@@ -24,7 +24,7 @@ const PROMPT_PATH = path.join(process.cwd(), "content", "voice", "system-prompt.
 
 /**
  * content/voice/system-prompt.md is the system prompt, sent as is apart from
- * its HTML comments. It carries the Rooted voice, the form rules and three
+ * its HTML comments. It carries the Faith Experience voice, the form rules and three
  * worked examples; edit it there, not here.
  */
 export function loadSystemPrompt(): string {

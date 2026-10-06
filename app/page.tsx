@@ -17,12 +17,12 @@ import JsonLd from "@/components/JsonLd";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 
 export const metadata: Metadata = {
-  title: "Rooted — grow where you're planted",
+  title: "Faith Experience — grow where you're planted",
   description:
     "Tell us where you are. We'll help you figure out where to go next. A free spiritual assessment, prayers grounded in Scripture, and a quiet record of your journey.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Rooted — grow where you're planted",
+    title: "Faith Experience — grow where you're planted",
     description:
       "Tell us where you are. We'll help you figure out where to go next.",
     url: "/",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Rooted — grow where you're planted",
+    title: "Faith Experience — grow where you're planted",
     description:
       "Tell us where you are. We'll help you figure out where to go next.",
   },
@@ -203,7 +203,7 @@ export default function HomePage() {
         </blockquote>
         <p className="mt-7 font-serif text-base text-sand-ink">Matthew 11:28</p>
         <p className="mx-auto mt-5 max-w-[32em] text-[17px] leading-relaxed text-warmgray">
-          That verse is the heart of Rooted — a place to rest first, and grow
+          That verse is the heart of Faith Experience — a place to rest first, and grow
           from there.
         </p>
       </section>

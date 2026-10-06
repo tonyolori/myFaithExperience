@@ -23,7 +23,7 @@ export default function ResourcesPage() {
           </h1>
           <p className="mx-auto mt-4 max-w-[30em] text-[17px] leading-relaxed text-sand-ink">
             Reading plans, book recommendations and gentle suggestions for
-            building spiritual habits. This part of Rooted is still being
+            building spiritual habits. This part of Faith Experience is still being
             written.
           </p>
           <p className="mt-6 text-[15px] text-warmgray">

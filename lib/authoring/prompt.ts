@@ -84,8 +84,8 @@ export function buildUserMessage(context: PromptContext): string {
   }
   parts.push(
     context.chunks.length
-      ? `Passages from Rooted's library. Everything you assert must come from these.\n\n${formatPassages(context.chunks)}`
-      : "No passages were retrieved for this question. Rooted's library does not cover it.",
+      ? `Passages from Faith Experience's library. Everything you assert must come from these.\n\n${formatPassages(context.chunks)}`
+      : "No passages were retrieved for this question. Faith Experience's library does not cover it.",
   );
   parts.push(`Question:\n\n<question>\n${context.question}\n</question>`);
   return parts.join("\n\n---\n\n");

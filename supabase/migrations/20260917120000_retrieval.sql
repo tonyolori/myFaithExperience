@@ -1,4 +1,4 @@
--- Rooted — the retrieval corpus: `sources` and `chunks`.
+-- Faith Experience — the retrieval corpus: `sources` and `chunks`.
 --
 -- This is not user data. Nothing here belongs to anyone who visits the site:
 -- it is the books, scripture and our own writing that answers are drafted

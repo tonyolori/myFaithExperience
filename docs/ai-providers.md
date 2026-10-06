@@ -196,7 +196,7 @@ prayer**, or about $0.20/day at the default daily cap of 500. The Anthropic
 fallback on Haiku 4.5 is about $0.002 per prayer. Set a spend alert in
 whichever console is live; the daily cap in `PRAYER_DAILY_CAP` is the hard stop.
 
-## Data residency (Rooted serves Nigeria)
+## Data residency (Faith Experience serves Nigeria)
 
 `POST /api/prayer` carries free text about a person's religious beliefs and
 often their health: sensitive personal data under section 30 of the Nigeria

@@ -14,7 +14,7 @@ export async function dailyCapAlert(count: number): Promise<void> {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        text: `Rooted: /api/prayer hit its daily cap (${count} requests today). Further requests are being refused until midnight UTC.`,
+        text: `Faith Experience: /api/prayer hit its daily cap (${count} requests today). Further requests are being refused until midnight UTC.`,
       }),
       signal: AbortSignal.timeout(5_000),
     });

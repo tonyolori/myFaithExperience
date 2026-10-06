@@ -32,7 +32,7 @@ const source = (overrides: Record<string, unknown> = {}) =>
 
 const temporary: string[] = [];
 function tempCorpus(files: Record<string, string>): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "rooted-ingest-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "myfaithexperience-ingest-"));
   temporary.push(root);
   for (const [name, body] of Object.entries(files)) {
     const full = path.join(root, "sources", name);
@@ -66,9 +66,9 @@ describe("sourceFiles", () => {
 describe("readSourceText", () => {
   it("strips frontmatter and keeps the title as a heading", () => {
     const root = tempCorpus({
-      "rooted-prayers/anxious.mdx": "---\ntitle: A prayer for anxious nights\ntopics:\n  - anxiety\n---\n\nLord, the house is quiet but my mind is not.",
+      "myfaithexperience-prayers/anxious.mdx": "---\ntitle: A prayer for anxious nights\ntopics:\n  - anxiety\n---\n\nLord, the house is quiet but my mind is not.",
     });
-    const text = readSourceText([path.join(root, "sources/rooted-prayers/anxious.mdx")]);
+    const text = readSourceText([path.join(root, "sources/myfaithexperience-prayers/anxious.mdx")]);
     expect(text).toBe("# A prayer for anxious nights\n\nLord, the house is quiet but my mind is not.");
     expect(text).not.toContain("topics");
   });

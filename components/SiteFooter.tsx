@@ -6,7 +6,7 @@ export default function SiteFooter() {
     <footer className="flex flex-wrap items-center gap-7 hairline-t border-parchment bg-white px-page py-9">
       <span className="flex items-center gap-2 font-serif text-xl text-walnut">
         <IconLeaf size={17} className="text-sage-ink" aria-hidden />
-        Rooted
+        Faith Experience
       </span>
       <div className="flex flex-1 flex-wrap justify-center gap-6 text-[15px]">
         <Link href="/assessment" className="text-warmgray hover:text-walnut">

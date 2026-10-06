@@ -28,7 +28,7 @@ export async function exportAccount(): Promise<void> {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `rooted-export-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `myfaithexperience-export-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();

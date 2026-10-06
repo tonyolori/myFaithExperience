@@ -23,7 +23,7 @@ import { count, fail, flag, parseArgs, reportError, say, table, value } from "./
 
 const args = parseArgs(process.argv.slice(2));
 const root = process.cwd();
-const USER_AGENT = "rooted-corpus-fetch/1.0 (one download per source, run by hand)";
+const USER_AGENT = "myfaithexperience-corpus-fetch/1.0 (one download per source, run by hand)";
 
 async function download(url: string): Promise<Response> {
   const res = await fetch(url, {

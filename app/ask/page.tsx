@@ -28,7 +28,7 @@ export default function AskPage() {
           <p className="mx-auto mt-4 max-w-[30em] text-[17px] leading-relaxed text-lavender-ink">
             Anything you&rsquo;ve been carrying — the questions you&rsquo;d
             hesitate to raise out loud, with answers grounded in Scripture.
-            This part of Rooted is still being written.
+            This part of Faith Experience is still being written.
           </p>
           <p className="mt-6 text-[15px] text-warmgray">
             Content is coming. In the meantime,{" "}

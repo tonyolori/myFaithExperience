@@ -1,4 +1,4 @@
-# Rooted
+# Faith Experience
 
 A Christian spiritual growth website: a 25-question spiritual assessment,
 written prayers grounded in Scripture, a personal prayer written for your
@@ -42,7 +42,7 @@ Put `API_URL` and `ANON_KEY` from `db:env` into `.env.local` as
 sent — they're captured at **http://localhost:54324** (open it, click the
 link). Google sign-in needs an OAuth client; see `.env.example`.
 
-`supabase/seed.sql` creates `dev@rooted.local` with a saved book, a bookmark
+`supabase/seed.sql` creates `dev@myfaithexperience.local` with a saved book, a bookmark
 and three activity days, so signing in as that address on a fresh browser
 shows `pullAll()` bringing an account's data down.
 
@@ -137,12 +137,12 @@ session (`lib/auth/session.ts`).
 
 ## Accounts and sync
 
-Supabase (Postgres + Auth + Row-Level Security). Rooted is for people in
+Supabase (Postgres + Auth + Row-Level Security). Faith Experience is for people in
 Nigeria, but Supabase has no African region, so the project runs in the EU
 (Ireland). That is a cross-border transfer under the Nigeria Data Protection
 Act; see [Privacy in Nigeria](#privacy-in-nigeria). Auth is **magic link** and **Google** — no passwords. Transactional
 mail goes through Resend as Supabase's custom SMTP so it comes from the
-Rooted domain.
+Faith Experience domain.
 
 - The schema lives in [`supabase/migrations/`](supabase/migrations/) and is
   applied by the Supabase CLI — locally by `db:start`, in CI by
@@ -184,7 +184,7 @@ The "Want a prayer written for your situation?" box on `/prayers` posts to
 `POST /api/prayer`, which asks the configured model provider for a prayer
 through `complete()` in [`lib/ai/`](lib/ai/) (DeepSeek by default, Anthropic
 as a one-variable switch; see [`docs/ai-providers.md`](docs/ai-providers.md))
-with the Rooted-voice system prompt in
+with the Faith Experience voice system prompt in
 [`content/voice/system-prompt.md`](content/voice/system-prompt.md), and
 returns `{ prayer, references[], showCrisisResources }`. The model answers
 with a small JSON object that [`lib/prayer/generate.ts`](lib/prayer/generate.ts)
@@ -237,7 +237,7 @@ here is the hard stop, the console alert is the early warning.
 
 ## Privacy in Nigeria
 
-Rooted is for people in Nigeria, so the Nigeria Data Protection Act 2023
+Faith Experience is for people in Nigeria, so the Nigeria Data Protection Act 2023
 (NDPA) and the NDPC's General Application and Implementation Directive
 (GAID, 2025) apply. Religious beliefs and health are both *sensitive personal
 data* (section 30). This is an engineering summary, not legal advice; have it

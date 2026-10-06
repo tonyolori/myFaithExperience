@@ -29,7 +29,7 @@ export default function SiteNav({
         className="flex items-center gap-2 font-serif text-[23px] tracking-tight text-walnut"
       >
         <IconLeaf size={19} className="text-sage-ink" aria-hidden />
-        Rooted
+        Faith Experience
       </Link>
       <div className="flex flex-1 flex-wrap justify-center gap-7 text-[15px]">
         {LINKS.map((l) => (

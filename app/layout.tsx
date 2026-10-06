@@ -20,13 +20,13 @@ const gelasio = Gelasio({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://rooted.example.com";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://myfaithexperience.example";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Rooted — grow where you're planted",
-    template: "%s · Rooted",
+    default: "Faith Experience — grow where you're planted",
+    template: "%s · Faith Experience",
   },
   description:
     "A quiet place to tend your faith: a spiritual assessment, prayers grounded in Scripture, and a simple record of your journey.",

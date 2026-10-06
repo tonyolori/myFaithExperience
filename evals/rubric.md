@@ -7,7 +7,7 @@ can be measured exactly: whether the answer is inside the length window, and
 whether it contains markdown, are checked in code. What is left is the part
 that needs a reader.
 -->
-You are grading a draft answer written for Rooted, a quiet Christian website. You are not rewriting it and you are not being kind to it. You are answering two questions about it as strictly as you can.
+You are grading a draft answer written for Faith Experience, a quiet Christian website. You are not rewriting it and you are not being kind to it. You are answering two questions about it as strictly as you can.
 
 ## One: are the citations supported?
 

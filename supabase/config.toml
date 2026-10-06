@@ -2,7 +2,7 @@
 # https://supabase.com/docs/guides/local-development/cli/config
 # A string used to distinguish different Supabase projects on the same host. Defaults to the
 # working directory name when running `supabase init`.
-project_id = "rooted"
+project_id = "myfaithexperience"
 
 [api]
 enabled = true
@@ -232,7 +232,7 @@ otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
 otp_expiry = 3600
 
-# Production mail goes out through Resend as custom SMTP so it comes from the Rooted
+# Production mail goes out through Resend as custom SMTP so it comes from the Faith Experience
 # domain. Locally, mail is captured by the [local_smtp] test server instead (see
 # http://localhost:54324). The production values live under [remotes.production] at the
 # bottom of this file and are applied with `supabase config push`.
@@ -248,11 +248,11 @@ otp_expiry = 3600
 # Sign-in links use the token_hash flow so they work when opened on a different
 # device from the one that requested them (the default PKCE links do not).
 [auth.email.template.magic_link]
-subject = "Your Rooted sign-in link"
+subject = "Your Faith Experience sign-in link"
 content_path = "./supabase/templates/magic_link.html"
 
 [auth.email.template.confirmation]
-subject = "Welcome to Rooted — confirm your email"
+subject = "Welcome to Faith Experience — confirm your email"
 content_path = "./supabase/templates/confirmation.html"
 
 # Uncomment to customize email template
@@ -444,13 +444,13 @@ enabled = true
 # Per-remote overrides, applied with `supabase config push` (CI) — never click-edited.
 # ---------------------------------------------------------------------------
 [remotes.production]
-# Supabase project ref of the EU (Ireland, eu-west-1) project. Rooted serves
+# Supabase project ref of the EU (Ireland, eu-west-1) project. Faith Experience serves
 # supabase/.env holds a placeholder of the right shape.
 project_id = "env(SUPABASE_PROJECT_REF)"
 
 [remotes.production.auth]
-site_url = "https://rooted.ie"
-additional_redirect_urls = ["https://rooted.ie/auth/callback", "https://www.rooted.ie/auth/callback"]
+site_url = "https://myfaithexperience.example"
+additional_redirect_urls = ["https://myfaithexperience.example/auth/callback", "https://www.myfaithexperience.example/auth/callback"]
 
 [remotes.production.auth.email.smtp]
 # Resend as custom SMTP: https://resend.com/docs/send-with-supabase-smtp
@@ -459,5 +459,5 @@ host = "smtp.resend.com"
 port = 465
 user = "resend"
 pass = "env(RESEND_API_KEY)"
-admin_email = "hello@rooted.ie"
-sender_name = "Rooted"
+admin_email = "hello@myfaithexperience.example"
+sender_name = "Faith Experience"

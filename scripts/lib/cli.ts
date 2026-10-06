@@ -65,7 +65,7 @@ export function fail(message: string): never {
 export function reportError(err: unknown): never {
   const message = err instanceof Error ? err.message : String(err);
   process.stderr.write(`\n${message}\n\n`);
-  if (process.env.ROOTED_DEBUG && err instanceof Error && err.stack) {
+  if (process.env.MYFAITHEXPERIENCE_DEBUG && err instanceof Error && err.stack) {
     process.stderr.write(`${err.stack}\n\n`);
   }
   process.exit(1);

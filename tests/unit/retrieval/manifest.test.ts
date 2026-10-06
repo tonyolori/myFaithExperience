@@ -70,7 +70,7 @@ describe("ingestable / referenceOnly", () => {
 
 describe("sourceForPath", () => {
   const manifest = parseManifest({ sources: [bible, keller] });
-  const root = path.resolve("/tmp/rooted");
+  const root = path.resolve("/tmp/myfaithexperience");
 
   it("matches a file inside a source's directory", () => {
     expect(sourceForPath(manifest, "sources/web-bible/php.txt", root)?.slug).toBe("web-bible");

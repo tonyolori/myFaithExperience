@@ -6,8 +6,8 @@
 -- below via the Supabase Studio) demonstrates `pullAll()` bringing an
 -- account's data down to a fresh browser.
 --
---   email:    dev@rooted.local
---   password: rooted-dev   (passwords are never offered in the UI; this is for
+--   email:    dev@myfaithexperience.local
+--   password: myfaithexperience-dev   (passwords are never offered in the UI; this is for
 --                           Studio / API testing only)
 
 insert into auth.users (
@@ -18,8 +18,8 @@ insert into auth.users (
   '00000000-0000-0000-0000-000000000000',
   '11111111-1111-4111-8111-111111111111',
   'authenticated', 'authenticated',
-  'dev@rooted.local',
-  extensions.crypt('rooted-dev', extensions.gen_salt('bf')),
+  'dev@myfaithexperience.local',
+  extensions.crypt('myfaithexperience-dev', extensions.gen_salt('bf')),
   now(),
   '{"provider": "email", "providers": ["email"]}'::jsonb,
   '{"full_name": "Tony Dev"}'::jsonb,
@@ -33,7 +33,7 @@ insert into auth.identities (
   gen_random_uuid(),
   '11111111-1111-4111-8111-111111111111',
   '11111111-1111-4111-8111-111111111111',
-  '{"sub": "11111111-1111-4111-8111-111111111111", "email": "dev@rooted.local"}'::jsonb,
+  '{"sub": "11111111-1111-4111-8111-111111111111", "email": "dev@myfaithexperience.local"}'::jsonb,
   'email', now(), now(), now()
 )
 on conflict (provider_id, provider) do nothing;

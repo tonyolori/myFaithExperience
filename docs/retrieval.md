@@ -1,6 +1,6 @@
 # Retrieval and authoring
 
-Rooted answers questions from its own library, not from a model's memory of
+Faith Experience answers questions from its own library, not from a model's memory of
 the world. This document covers the pipeline that makes that true: how texts
 get in, how they are chunked, how they are searched, how a draft is written
 and checked, and what has to happen when the embedding model changes.
@@ -399,7 +399,7 @@ length, and four voice scores from `evals/rubric.md`.
 
 Format and length are checked in code. What is left for the judge is whether
 a cited passage really supports the sentence it is attached to, and whether
-the prose sounds like Rooted.
+the prose sounds like Faith Experience.
 
 Citation validity and licence violations are hard thresholds in
 `evals/thresholds.json`: below them the command exits non-zero. The rest warn.

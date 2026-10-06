@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     "A gentle, free reflection across five areas of your faith — Bible, prayer, salvation, discipline, and doubt. Nothing is timed and nothing is shared.",
   alternates: { canonical: "/assessment" },
   openGraph: {
-    title: "The Rooted spiritual assessment",
+    title: "The Faith Experience spiritual assessment",
     description:
       "A gentle, free reflection across five areas of your faith. Nothing is timed and nothing is shared.",
     url: "/assessment",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "The Rooted spiritual assessment",
+    title: "The Faith Experience spiritual assessment",
     description:
       "A gentle, free reflection across five areas of your faith.",
   },

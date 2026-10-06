@@ -1,11 +1,11 @@
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://rooted.example.com";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://myfaithexperience.example";
 
 export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Rooted",
+    name: "Faith Experience",
     url: SITE_URL,
     description:
       "A quiet place to tend your faith: a spiritual assessment, prayers grounded in Scripture, and a simple record of your journey.",
@@ -16,7 +16,7 @@ export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Rooted",
+    name: "Faith Experience",
     url: SITE_URL,
     slogan: "Grow where you're planted.",
   };
@@ -33,7 +33,7 @@ export function articleJsonLd(args: {
     headline: args.title,
     description: args.description,
     url: `${SITE_URL}${args.path}`,
-    publisher: { "@type": "Organization", name: "Rooted", url: SITE_URL },
+    publisher: { "@type": "Organization", name: "Faith Experience", url: SITE_URL },
   };
 }
 

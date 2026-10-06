@@ -29,7 +29,7 @@ import {
  * anybody noticing: whether the right passage was retrieved, whether every
  * citation resolves and holds up, whether a question the corpus cannot
  * answer was declined, whether anything unquotable was quoted, and whether
- * it still sounds like Rooted.
+ * it still sounds like Faith Experience.
  *
  * A case whose expected sources are not in the corpus is skipped rather than
  * failed. An empty corpus should report "nothing to measure", not 0%.

@@ -64,7 +64,7 @@ export function serviceClient(env: Env = process.env): SupabaseClient {
   }
   service = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { "x-rooted-client": "retrieval-cli" } },
+    global: { headers: { "x-myfaithexperience-client": "retrieval-cli" } },
   });
   return service;
 }

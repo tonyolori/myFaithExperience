@@ -37,7 +37,7 @@ export interface TestUser {
 /** Create a confirmed user and return a client signed in as them. */
 export async function createUser(label: string): Promise<TestUser> {
   const admin = adminClient();
-  const email = `${label}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@rooted.test`;
+  const email = `${label}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@myfaithexperience.test`;
   const password = `pw-${Math.random().toString(36).slice(2)}-Aa1!`;
   const { data, error } = await admin.auth.admin.createUser({
     email,

@@ -208,16 +208,16 @@
       "question": "What can I pray when I can't sleep?",
       "expect": "answerable",
       "sources": [
-        "rooted-prayers",
+        "myfaithexperience-prayers",
         "web-bible"
       ]
     },
     {
       "id": "prayer-for-grief",
-      "question": "Does Rooted have a prayer for grief?",
+      "question": "Does Faith Experience have a prayer for grief?",
       "expect": "answerable",
       "sources": [
-        "rooted-prayers"
+        "myfaithexperience-prayers"
       ]
     },
     {

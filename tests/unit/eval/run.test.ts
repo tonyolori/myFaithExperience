@@ -37,7 +37,7 @@ const ANSWER = `<verdict>answered</verdict><title>Praying when you feel nothing<
 Brother Lawrence treated the presence of God as something to practise rather than something to feel [S1]. ${"word ".repeat(320)}
 </answer><further-reading></further-reading>`;
 
-const DECLINED = `<verdict>not-in-sources</verdict><title>Cryptocurrency</title><topics>money</topics><answer>Nothing in Rooted's library speaks to this.</answer><further-reading></further-reading>`;
+const DECLINED = `<verdict>not-in-sources</verdict><title>Cryptocurrency</title><topics>money</topics><answer>Nothing in Faith Experience's library speaks to this.</answer><further-reading></further-reading>`;
 
 function deps(overrides: Partial<Parameters<typeof runCase>[1]> = {}) {
   return {

@@ -83,7 +83,7 @@ describe("question in, unpublishable draft out", () => {
     expect(result.words).toBeGreaterThanOrEqual(300);
 
     // 5. Write it where the build would find it.
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "rooted-pipeline-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "myfaithexperience-pipeline-"));
     temporary.push(root);
     const file = path.join(root, "content", "questions", `${slugFor(QUESTION)}.mdx`);
     fs.mkdirSync(path.dirname(file), { recursive: true });

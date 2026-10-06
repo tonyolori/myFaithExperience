@@ -99,7 +99,7 @@ export interface OutboxRow {
   attempts?: number;
 }
 
-export class RootedDb extends Dexie {
+export class FaithExperienceDb extends Dexie {
   kv!: EntityTable<KvRow, "key">;
   assessments!: EntityTable<AssessmentRow, "id">;
   bookmarks!: EntityTable<BookmarkRow, "slug">;
@@ -109,7 +109,7 @@ export class RootedDb extends Dexie {
   outbox!: EntityTable<OutboxRow, "seq">;
 
   constructor() {
-    super("rooted");
+    super("myfaithexperience");
     this.version(1).stores({
       kv: "&key",
       assessments: "&id, startedAt, completedAt, updatedAt",
@@ -169,7 +169,7 @@ export class RootedDb extends Dexie {
   }
 }
 
-export const db = new RootedDb();
+export const db = new FaithExperienceDb();
 
 type OutboxListener = () => void;
 const outboxListeners = new Set<OutboxListener>();

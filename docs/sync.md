@@ -1,6 +1,6 @@
 # Sync: the outbox, the merge, and the conflict rule
 
-Rooted works entirely in the browser. All personal data lives in IndexedDB
+Faith Experience works entirely in the browser. All personal data lives in IndexedDB
 (Dexie) and every feature works offline with no account. Signing in adds one
 thing: the same data on your other devices. The server is a sync target and
 an inference endpoint, nothing more.

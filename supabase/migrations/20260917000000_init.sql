@@ -1,4 +1,4 @@
--- Rooted — initial schema.
+-- Faith Experience — initial schema.
 --
 -- One table per Dexie table (see lib/store/db.ts), plus `profiles` and
 -- `generated_prayers`. Column names are the snake_case spelling of the Dexie
