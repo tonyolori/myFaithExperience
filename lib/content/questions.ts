@@ -4,7 +4,7 @@ import matter from "gray-matter";
 import { z } from "zod";
 import { loadManifest } from "@/lib/retrieval/manifest";
 import { headingId } from "./markdown";
-import { NOTES_SOURCE_SLUG, type Note, getNotes } from "./notes";
+import { NOTES_SOURCE_SLUG, type Note, type NoteKind, getNotes } from "./notes";
 
 /**
  * Answered questions: content/questions/<slug>.mdx, written by
@@ -49,6 +49,7 @@ const FrontmatterSchema = z.object({
 export interface CitedNote {
   slug: string;
   title: string;
+  kind: NoteKind;
   /** Anchor of the heading the passage sits under, when there is one. */
   anchor: string | null;
 }
@@ -221,7 +222,7 @@ export function parseQuestion(
             "If the note was renamed or removed, re-check this answer against the notes as they are now.",
         );
       }
-      note = { slug: found.slug, title: found.title, anchor: c.section ? headingId(c.section) : null };
+      note = { slug: found.slug, title: found.title, kind: found.kind, anchor: c.section ? headingId(c.section) : null };
     }
     return {
       key,

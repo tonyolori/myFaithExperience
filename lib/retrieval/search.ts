@@ -176,7 +176,7 @@ async function rpc<T>(client: RpcClient, fn: string, args: Record<string, unknow
 }
 
 /** The default query embedder: the local model, loaded on first use. */
-async function localEmbedQuery(query: string): Promise<number[]> {
+export async function localEmbedQuery(query: string): Promise<number[]> {
   const { getEmbedder } = await import("./embed");
   const embedder = await getEmbedder();
   const [vector] = await embedder.embed([query], "query");

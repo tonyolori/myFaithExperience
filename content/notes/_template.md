@@ -1,8 +1,12 @@
 ---
-# Copy this file to content/notes/<a-short-slug>.md and fill it in.
+# Copy this file to content/notes/<a-short-slug>.md and fill it in, or turn a
+# PDF into a note with: npm run notes:import -- path/to/notes.pdf
 # Files starting with _ are skipped by both the site and ingest.
 #
 # title     required, and unique: citations find the note by its title.
+# kind      sermon (the default) or manual, for a long teaching document.
+# keywords  words that should bring a question to this note, lower case;
+#           a trailing * matches any ending: "muslim*" matches "Muslims".
 # preacher  optional; shown under the title.
 # date      optional, YYYY-MM-DD; notes are listed newest first.
 # scripture optional list of the passages the sermon is built on.
@@ -18,6 +22,8 @@ date: 2026-01-01
 scripture:
   - Book 1:1-2
 summary: One or two sentences on what the sermon is about.
+keywords:
+  - a word or phrase
 # file: the-title-of-the-sermon.pdf
 ---
 

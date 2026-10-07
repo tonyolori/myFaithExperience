@@ -4,7 +4,7 @@ import { IconDownload, IconNotes } from "@tabler/icons-react";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import JsonLd from "@/components/JsonLd";
-import { getNotes, noteByline } from "@/lib/content/notes";
+import { getNotes, noteByline, noteKindLabel } from "@/lib/content/notes";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { ACCENTS, accentAt } from "@/lib/ui/accents";
 
@@ -49,7 +49,9 @@ export default function NotesPage() {
                     key={note.slug}
                     className={`flex flex-col gap-3 rounded-xl hairline border-parchment ${a.bg} px-[30px] pt-[30px] pb-6`}
                   >
-                    {byline && <p className={`text-sm ${a.ink}`}>{byline}</p>}
+                    <p className={`text-sm ${a.ink}`}>
+                      {[noteKindLabel(note.kind), byline].filter(Boolean).join(" · ")}
+                    </p>
                     <h2 className="font-serif text-[25px] leading-tight font-normal text-walnut">
                       <Link href={`/notes/${note.slug}`} className="text-walnut hover:underline">
                         {note.title}

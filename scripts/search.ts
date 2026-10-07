@@ -7,9 +7,10 @@
  * Retrieval on its own, with no model call and no API key: the quickest way
  * to see whether a bad draft or a bad prayer started with bad passages.
  */
-import { anonRpc, serviceRpc } from "@/lib/retrieval/db";
+import { anonRpc, serviceClient, serviceRpc } from "@/lib/retrieval/db";
 import { searchScripture } from "@/lib/retrieval/scripture";
-import { search } from "@/lib/retrieval/search";
+import { retrieve, sourceIdForSlug } from "@/lib/authoring/retrieve";
+import { NOTES_SOURCE_SLUG, getNotes } from "@/lib/content/notes";
 import { formatRef } from "@/lib/retrieval/references";
 import { THEME_MAP, planScripture } from "@/lib/retrieval/themes";
 import { detectCrisis } from "@/lib/prayer/crisis";
@@ -44,10 +45,17 @@ async function main(): Promise<void> {
     return;
   }
 
-  const chunks = await search(text, { client: serviceRpc(), limit: number(args, "limit", 8) });
+  const { chunks, routes } = await retrieve(text, {
+    client: serviceRpc(),
+    limit: number(args, "limit", 8),
+    notes: getNotes(),
+    notesSourceId: await sourceIdForSlug(serviceClient(), NOTES_SOURCE_SLUG),
+  });
+  for (const route of routes) say(`\nKeywords send this to "${route.title}" (${route.matched.join(", ")}).`);
   say(`\n${count(chunks.length, "passage")} for: ${text}\n`);
   chunks.forEach((chunk, index) => {
     const ranks = [chunk.ranks.vector ? `vector #${chunk.ranks.vector}` : null, chunk.ranks.text ? `text #${chunk.ranks.text}` : null]
+      .concat(chunk.keywords ? [`kept by keywords: ${chunk.keywords.join(", ")}`] : [])
       .filter(Boolean)
       .join(", ");
     say(`[S${index + 1}] ${chunk.sourceTitle}${chunk.ref ? ` — ${chunk.ref}` : ""}  (${chunk.licence}; ${ranks})`);

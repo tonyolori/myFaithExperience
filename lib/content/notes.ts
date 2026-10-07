@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
+import { KEYWORD, KEYWORD_MESSAGE } from "@/lib/retrieval/keywords";
 
 /**
  * Sermon notes and key truths: content/notes/<slug>.md.
@@ -18,6 +19,14 @@ import { z } from "zod";
  */
 
 export const NOTES_SOURCE_SLUG = "myfaithexperience-notes";
+
+/** Sermon notes are short; a manual is a long teaching document like Finding Salaam's. */
+export const NOTE_KINDS = ["sermon", "manual"] as const;
+export type NoteKind = (typeof NOTE_KINDS)[number];
+
+export function noteKindLabel(kind: NoteKind): string {
+  return kind === "manual" ? "Training manual" : "Sermon notes";
+}
 
 const DEFAULT_DIR = path.join(process.cwd(), "content", "notes");
 
@@ -39,6 +48,12 @@ const isoDate = z.preprocess(
 
 const FrontmatterSchema = z.object({
   title: z.string().trim().min(1, "a note needs a title"),
+  kind: z.enum(NOTE_KINDS).default("sermon"),
+  /**
+   * Words that send a question to this note: a question that mentions any of
+   * them draws on it, both when an answer is drafted and in the ask box.
+   */
+  keywords: z.array(z.string().trim().regex(KEYWORD, KEYWORD_MESSAGE)).default([]),
   preacher: z.string().trim().min(1).nullish(),
   date: isoDate.nullish(),
   scripture: z.array(z.string().trim().min(1)).default([]),
@@ -57,6 +72,8 @@ export interface NoteDownload {
 export interface Note {
   slug: string;
   title: string;
+  kind: NoteKind;
+  keywords: string[];
   preacher: string | null;
   date: string | null;
   scripture: string[];
@@ -108,6 +125,8 @@ function readNote(dir: string, file: string): Note {
   return {
     slug,
     title: meta.title,
+    kind: meta.kind,
+    keywords: meta.keywords,
     preacher: meta.preacher ?? null,
     date: meta.date ?? null,
     scripture: meta.scripture,

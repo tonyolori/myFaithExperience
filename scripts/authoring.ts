@@ -23,9 +23,10 @@ import {
   citationMap,
 } from "@/lib/authoring/prompt";
 import { parseDraft, renderMdx, reviewDraft, slugFor } from "@/lib/authoring/draft";
-import { serviceRpc } from "@/lib/retrieval/db";
+import { retrieve, sourceIdForSlug } from "@/lib/authoring/retrieve";
+import { NOTES_SOURCE_SLUG, getNotes } from "@/lib/content/notes";
+import { serviceClient, serviceRpc } from "@/lib/retrieval/db";
 import { loadManifest, referenceOnly } from "@/lib/retrieval/manifest";
-import { search } from "@/lib/retrieval/search";
 import type { RetrievedChunk } from "@/lib/retrieval/types";
 import { loadEnv } from "./lib/env";
 import { count, duration, fail, flag, number, parseArgs, reportError, say, table, value, wrap } from "./lib/cli";
@@ -60,7 +61,13 @@ async function drafting({ write }: { write: boolean }): Promise<void> {
   const started = Date.now();
 
   say(`\nRetrieving for: ${question}`);
-  const chunks = await search(question, { client: serviceRpc(), limit });
+  const { chunks, routes } = await retrieve(question, {
+    client: serviceRpc(),
+    limit,
+    notes: getNotes(),
+    notesSourceId: await sourceIdForSlug(serviceClient(), NOTES_SOURCE_SLUG),
+  });
+  for (const route of routes) say(`Keywords send this to "${route.title}" (${route.matched.join(", ")}).`);
   showRetrieved(chunks);
   if (!chunks.length) {
     say("Nothing was retrieved. The draft will say so, which is the correct answer.\n");
@@ -149,7 +156,9 @@ function showRetrieved(chunks: RetrievedChunk[]): void {
   if (!chunks.length) return;
   say(`\n${count(chunks.length, "passage")} retrieved:\n`);
   chunks.forEach((chunk, index) => {
-    const marks = [chunk.matchedBy, chunk.licence].join(", ");
+    const marks = [chunk.matchedBy, chunk.licence, chunk.keywords ? `kept by keywords: ${chunk.keywords.join(", ")}` : null]
+      .filter(Boolean)
+      .join(", ");
     say(`[${citationKey(index)}] ${chunkHeading(chunk)}  (${marks})`);
     say(wrap(`    ${chunk.text.replace(/\s+/g, " ").slice(0, 360)}${chunk.text.length > 360 ? "…" : ""}`));
     say("");

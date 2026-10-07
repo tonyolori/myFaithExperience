@@ -1,5 +1,6 @@
 import { z } from "zod";
 import themesJson from "@/content/scripture/themes.json";
+import { KEYWORD, KEYWORD_MESSAGE, matchKeywords } from "./keywords";
 import { type ScriptureRef, formatRef, parseReferences } from "./references";
 
 /**
@@ -31,7 +32,7 @@ const ThemeSchema = z
     id: z.string().regex(/^[a-z0-9-]+$/),
     label: z.string().min(1),
     notes: z.string().optional(),
-    triggers: z.array(z.string().regex(/^[a-z0-9* ]+$/, "triggers are lower-case words, spaces and * only")),
+    triggers: z.array(z.string().regex(KEYWORD, KEYWORD_MESSAGE)),
     references: z.array(ReferenceSchema).min(1).max(6),
   })
   .strict();
@@ -51,30 +52,6 @@ export type ThemeMap = z.infer<typeof ThemeMapSchema>;
 /** Validated at load: a typo in the map fails the build and the tests, not a prayer. */
 export const THEME_MAP: ThemeMap = ThemeMapSchema.parse(themesJson);
 
-/** Lower case, apostrophes dropped, so "can't", "can’t" and "cant" are one word. */
-function normalise(text: string): string {
-  return text.toLowerCase().replace(/['’‘`]/g, "");
-}
-
-function triggerPattern(trigger: string): RegExp {
-  const words = trigger.trim().split(/\s+/).map((word) =>
-    word.endsWith("*")
-      ? `${word.slice(0, -1).replace(/[^a-z0-9]/g, "")}[a-z]*`
-      : word.replace(/[^a-z0-9]/g, ""),
-  );
-  return new RegExp(`\\b${words.join("\\s+")}\\b`);
-}
-
-const patterns = new Map<string, RegExp>();
-function compiled(trigger: string): RegExp {
-  let pattern = patterns.get(trigger);
-  if (!pattern) {
-    pattern = triggerPattern(trigger);
-    patterns.set(trigger, pattern);
-  }
-  return pattern;
-}
-
 export interface ThemeMatch {
   theme: ScriptureTheme;
   /** Which triggers fired. More distinct triggers means a stronger match. */
@@ -82,9 +59,8 @@ export interface ThemeMatch {
 }
 
 export function matchThemes(text: string, themes: ScriptureTheme[]): ThemeMatch[] {
-  const haystack = normalise(text);
   return themes
-    .map((theme) => ({ theme, triggers: theme.triggers.filter((t) => compiled(t).test(haystack)) }))
+    .map((theme) => ({ theme, triggers: matchKeywords(text, theme.triggers) }))
     .filter((match) => match.triggers.length > 0)
     .sort((a, b) => b.triggers.length - a.triggers.length);
 }

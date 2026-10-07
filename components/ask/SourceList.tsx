@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { IconBook2, IconDownload, IconExternalLink, IconNotes } from "@tabler/icons-react";
+import { noteKindLabel } from "@/lib/content/notes";
 import type { QuestionCitation } from "@/lib/content/questions";
 
 /**
@@ -44,7 +45,7 @@ function NoteSource({ citation }: { citation: QuestionCitation }) {
     <>
       <p className="flex items-center gap-1.5 text-[13px] text-sage-ink">
         <IconNotes size={15} aria-hidden />
-        Sermon notes
+        {noteKindLabel(note.kind)}
       </p>
       <p className="mt-1 font-serif text-[18px] leading-snug text-walnut">{note.title}</p>
       {citation.ref && citation.ref !== note.title && (

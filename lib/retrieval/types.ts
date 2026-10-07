@@ -84,6 +84,8 @@ export interface RetrievedChunk extends Chunk {
   matchedBy: MatchedBy;
   /** 1-based rank in each list that found it, for debugging and evals. */
   ranks: { vector?: number; text?: number };
+  /** Set when a note's keywords kept this passage a place: the words that matched. */
+  keywords?: string[];
 }
 
 /** What the live prayer route passes into its prompt. Scripture only. */

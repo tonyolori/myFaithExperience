@@ -7,6 +7,8 @@ import { QuestionError, getQuestions, parseQuestion } from "@/lib/content/questi
 const restNote: Note = {
   slug: "rest-for-the-weary",
   title: "Rest for the weary",
+  kind: "sermon",
+  keywords: [],
   preacher: null,
   date: null,
   scripture: [],
@@ -82,7 +84,7 @@ describe("parseQuestion", () => {
   });
 
   it("links a sermon-note citation to its note and the heading it came from", () => {
-    expect(q.citations[0].note).toEqual({ slug: "rest-for-the-weary", title: "Rest for the weary", anchor: "key-truths" });
+    expect(q.citations[0].note).toEqual({ slug: "rest-for-the-weary", title: "Rest for the weary", kind: "sermon", anchor: "key-truths" });
     expect(q.citations[0].url).toBeNull();
   });
 

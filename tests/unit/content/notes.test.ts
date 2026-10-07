@@ -31,8 +31,15 @@ describe("getNotes", () => {
     });
     const notes = getNotes(dir);
     expect(notes.map((n) => n.slug)).toEqual(["newer", "older"]);
-    expect(notes[0]).toMatchObject({ title: "Newer", date: "2026-02-01", preacher: "Pastor Ade", scripture: ["Psalm 23"] });
+    expect(notes[0]).toMatchObject({ title: "Newer", kind: "sermon", keywords: [], date: "2026-02-01", preacher: "Pastor Ade", scripture: ["Psalm 23"] });
     expect(notes[0].download).toEqual({ path: null, filename: "newer.txt", contentType: "text/plain; charset=utf-8" });
+  });
+
+  it("reads a manual's kind and keywords, and refuses a keyword it could not match", () => {
+    const dir = notesDir({ "salaam.md": note("title: Salaam\nkind: manual\nkeywords:\n  - islam*\n  - five pillars") });
+    expect(getNotes(dir)[0]).toMatchObject({ kind: "manual", keywords: ["islam*", "five pillars"] });
+    clearNotesCache();
+    expect(() => getNotes(notesDir({ "a.md": note("title: A\nkeywords:\n  - Qur'an") }))).toThrow(/lower-case/);
   });
 
   it("offers an attached original for download", () => {

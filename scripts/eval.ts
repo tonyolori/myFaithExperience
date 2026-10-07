@@ -24,7 +24,8 @@ import type { CaseResult, EvalMetrics, EvalRun } from "@/lib/eval/types";
 import { serviceClient, serviceRpc } from "@/lib/retrieval/db";
 import { embedModelId } from "@/lib/retrieval/embed";
 import { loadManifest, referenceOnly } from "@/lib/retrieval/manifest";
-import { search } from "@/lib/retrieval/search";
+import { retrieve, sourceIdForSlug } from "@/lib/authoring/retrieve";
+import { NOTES_SOURCE_SLUG, getNotes } from "@/lib/content/notes";
 import { loadEnv } from "./lib/env";
 import { count, duration, fail, flag, number, parseArgs, reportError, say, table, value } from "./lib/cli";
 
@@ -48,6 +49,8 @@ async function main(): Promise<void> {
   const manifest = loadManifest(root);
   const client = serviceClient();
   const rpc = serviceRpc();
+  const notes = getNotes();
+  const notesSourceId = await sourceIdForSlug(client, NOTES_SOURCE_SLUG);
 
   const { data, error } = await client.from("sources").select("slug, ingested_at").not("ingested_at", "is", null);
   if (error) fail(`Could not read the corpus: ${error.message}`);
@@ -85,7 +88,9 @@ async function main(): Promise<void> {
     const outcome = await runCase(item, {
       ingested,
       sources,
-      retrieve: (question) => search(question, { client: rpc, limit: RETRIEVE_TOP }),
+      // The same retrieval the authoring tool uses, keyword routing included.
+      retrieve: async (question) =>
+        (await retrieve(question, { client: rpc, limit: RETRIEVE_TOP, notes, notesSourceId })).chunks,
       draft: async (question, chunks) => {
         const result = await complete({
           system: AUTHORING_SYSTEM_PROMPT,

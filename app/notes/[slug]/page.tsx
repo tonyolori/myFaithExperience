@@ -7,7 +7,7 @@ import SiteFooter from "@/components/SiteFooter";
 import JsonLd from "@/components/JsonLd";
 import ActivityPing from "@/components/ActivityPing";
 import Markdown from "@/components/content/Markdown";
-import { getNote, getNotes, noteByline } from "@/lib/content/notes";
+import { getNote, getNotes, noteByline, noteKindLabel } from "@/lib/content/notes";
 import { questionsCitingNote } from "@/lib/content/questions";
 import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo/jsonld";
 
@@ -74,7 +74,9 @@ export default async function NotePage({ params }: Props) {
           </Link>
 
           <article className="rounded-xl hairline border-parchment bg-white p-[clamp(24px,4vw,48px)]">
-            {byline && <p className="text-[15px] text-sage-ink">{byline}</p>}
+            <p className="text-[15px] text-sage-ink">
+              {[noteKindLabel(note.kind), byline].filter(Boolean).join(" · ")}
+            </p>
             <h1 className="mt-2 font-serif text-[clamp(28px,4vw,42px)] leading-[1.2] font-normal text-walnut">
               {note.title}
             </h1>
@@ -104,7 +106,7 @@ export default async function NotePage({ params }: Props) {
           {citedBy.length > 0 && (
             <section aria-labelledby="cited-heading" className="mt-10">
               <h2 id="cited-heading" className="font-serif text-[clamp(22px,2.8vw,28px)] font-normal text-walnut">
-                Questions these notes answer
+                Questions {note.kind === "manual" ? "this manual answers" : "these notes answer"}
               </h2>
               <ul className="mt-5 flex flex-col gap-3">
                 {citedBy.map((q) => (
