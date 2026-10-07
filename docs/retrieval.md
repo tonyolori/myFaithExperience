@@ -242,6 +242,24 @@ dropped, de-duplicated, capped, and joined with `or`. Joining with spaces
 would mean AND, and a sentence's worth of words ANDed together matches
 nothing.
 
+### Keyword routing to notes and manuals
+
+A note in `content/notes/` can carry `keywords`. When a question uses one,
+`retrieve()` in `lib/authoring/retrieve.ts` runs the same hybrid search a
+second time, restricted to the notes source, and keeps up to three of that
+note's passages (`ROUTED_PER_NOTE`, for at most two notes). They keep their
+place if the general search already ranked them; otherwise they displace the
+weakest general results. The authoring tool, `npm run search` and the evals
+all retrieve through it, and mark routed passages "kept by keywords".
+
+This exists because one long manual is ranked against the whole library. A
+question about Mecca has nothing to compete with and finds the Finding Salaam
+manual anyway. A question about a neighbour who "prays five times a day"
+names no Islamic word, and search alone returned Spurgeon and Augustine. The
+keywords are the owner saying which words belong to which teaching. They
+never add a passage that search didn't retrieve for the question; they only
+decide that it is looked for.
+
 ### Scripture, and why it uses neither embeddings nor search
 
 `searchScripture()` is a separate path for the live prayer route. It never
@@ -472,10 +490,11 @@ can read it.
   downloads in the manifest; until it has been run and ingested against a
   database, every eval case is skipped and the prayer route finds no
   scripture, both of which are reported rather than hidden.
-- **Answers are authored, not live.** Questions are drafted locally,
-  reviewed and published at `/ask/<slug>`; a reader cannot yet type a
-  question and get an answer. A live path would need an embedding per
-  request (DeepSeek has none), and would publish text nobody has read.
+- **Answers are authored, not live.** A reader's question is matched in
+  their browser against what is already published; one that nothing answers
+  can be sent to the inbox and answered with the authoring tool. Generating
+  an answer on request would need an embedding per request (DeepSeek has
+  none), and would publish text nobody has read.
 - **The situation map reads words, not meaning.** "I'm not afraid any more"
   still matches fear, and a situation nobody wrote triggers for gets the
   default passages. Both fail safe, because the model may cite nothing that

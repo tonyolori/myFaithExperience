@@ -264,6 +264,10 @@ checked before launch.
 - **What already fits:** explicit, unticked-by-default consent for raw
   answers, enforced by the database; export and delete on `/account`; no
   message text in logs; crisis messages handled without storing them.
+- **Questions sent from `/ask`** are kept only with explicit, unticked-by-default
+  consent that names where they are stored (the EU), which the database also
+  enforces. They are anonymous and never logged, but the text itself can
+  reveal faith and circumstances. No retention period is set yet.
 - **Feedback** is anonymous (no user id, guest id, email or IP), write-only
   from the site, and holds what someone wrote to the model only if they
   switched sharing on for that note. That switch is the explicit consent the
@@ -397,9 +401,41 @@ reads them, and refuses to build a page with a `[S3]` that no citation
 resolves. Drafts (`reviewed: false`) show in `npm run dev` with a banner, so
 you can read them in place. The build gate keeps them off the real site.
 
-**Sermon notes and key truths** live in `content/notes/<slug>.md`, one file
-per note. Copy [`content/notes/_template.md`](content/notes/_template.md) to
-start one; it lists the frontmatter fields. The same file does two jobs:
+**Asking a question.** The box at the top of `/ask` matches what someone
+types against the published answers and the notes and manuals, **in their
+browser** ([`lib/content/match.ts`](lib/content/match.ts)), and shows the
+closest. Nothing typed leaves the device unless they press **Send my
+question** with its consent box ticked (unticked by default). Crisis language
+shows the support lines at once. A sent question goes to `POST /api/questions`
+and into `public.question_requests`: anonymous, write-only from the site,
+refused by the database without consent, rate limited to 5 per IP per hour,
+and never logged. Read and answer them from your machine:
+
+```bash
+npm run authoring -- inbox                       # waiting questions, crisis-flagged first (--all for every one)
+npm run authoring -- draft --request c28d0cf7    # draft an answer; marks the request answered
+npm run authoring -- draft --request c28d0cf7 "Your own wording of the question"
+npm run authoring -- dismiss c28d0cf7            # set one aside
+```
+
+The question's wording is published with its answer, so reword anything
+personal. Nothing deletes old requests yet; decide how long to keep them and
+say so in the privacy notice.
+
+**Sermon notes, key truths and training manuals** live in
+`content/notes/<slug>.md`, one file per note. Turn a PDF into one with
+
+```bash
+npm run notes:import -- path/to/notes.pdf                       # a sermon
+npm run notes:import -- manual.pdf --kind manual --title "…"    # a long teaching document
+```
+
+which copies the PDF into `content/notes/files/` for download and rebuilds
+its headings, paragraphs and lists as Markdown. It names any page holding a
+table: columns come out interleaved, so rewrite those parts by hand. A
+scanned PDF has no text to read and is refused. Or copy
+[`content/notes/_template.md`](content/notes/_template.md), which lists every
+frontmatter field. The same file does three jobs:
 
 1. **It is in the library.** The manifest's `myfaithexperience-notes` source
    (licence `own`) reads `content/notes/`, so
@@ -412,6 +448,12 @@ start one; it lists the frontmatter fields. The same file does two jobs:
    `file: name.pdf` in the frontmatter and the file in
    `content/notes/files/`, readers download that original (PDF, DOCX, DOC,
    PPTX, TXT or MD). Without it, they get the note as plain text.
+3. **Its `keywords` route questions to it.** A question that uses one, such
+   as "Mecca", "Qur'an" or "five times a day" for the Finding Salaam manual,
+   keeps up to three places for that note's best passages when an answer is
+   drafted (and in `npm run search` and the evals), and finds the note and
+   every answer citing it in the ask box. Keywords are lower case; a
+   trailing `*` matches any ending, so `muslim*` matches "Muslims".
 
 A citation finds its note by title, so titles must be unique. Renaming a
 note means re-ingesting it and re-reading the answers that cite it; the
