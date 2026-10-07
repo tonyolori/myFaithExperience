@@ -82,6 +82,10 @@ export function sourceFiles(source: ManifestSource, root = process.cwd()): strin
   };
   if (stat.isDirectory()) walk(target);
   else if (isReadable(target)) found.push(target);
+  // Our own folders can be legitimately empty: no sermon notes written yet,
+  // or the last one taken down (which then deletes its chunks). A bought or
+  // downloaded book with no text is a wrong path, and stays an error.
+  if (!found.length && source.licence === "own" && stat.isDirectory()) return [];
   if (!found.length) {
     throw new IngestError(
       `${source.slug}: no .txt, .md or .epub files under ${target}.`,
@@ -90,7 +94,12 @@ export function sourceFiles(source: ManifestSource, root = process.cwd()): strin
   return found;
 }
 
+/**
+ * A leading underscore marks a file as not text: `_template.md` in
+ * content/notes is a starting point to copy, not a note to retrieve.
+ */
 function isReadable(file: string): boolean {
+  if (path.basename(file).startsWith("_")) return false;
   const ext = path.extname(file).toLowerCase();
   return TEXT_EXTENSIONS.has(ext) || EPUB_EXTENSIONS.has(ext);
 }
@@ -115,9 +124,19 @@ export function readSourceText(files: string[]): string {
       // and has no business being retrieved or quoted.
       const { data, content } = matter(raw);
       const title = typeof data.title === "string" ? data.title.trim() : "";
-      return normaliseWhitespace(title ? `# ${title}\n\n${content}` : content);
+      return normaliseWhitespace(title ? `# ${title}\n\n${demoteHeadings(content)}` : content);
     })
     .join("\n\n");
+}
+
+/**
+ * Under a frontmatter title, the file's own `#` and `##` become sections.
+ * Otherwise a sermon note's "## Key truths" would open a new chapter and its
+ * chunks would be cited as "Key truths" with the note's title gone, and the
+ * site could not tell which note to link the reader to.
+ */
+export function demoteHeadings(content: string): string {
+  return content.replace(/^#{1,2}(?=\s)/gm, "###");
 }
 
 export interface Drafts {

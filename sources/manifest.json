@@ -107,6 +107,18 @@
       "targetTokens": 300
     },
     {
+      "slug": "myfaithexperience-notes",
+      "title": "Faith Experience sermon notes",
+      "author": "Faith Experience",
+      "licence": "own",
+      "year": 2026,
+      "url": null,
+      "notes": "Sermon notes and key truths written or supplied by Faith Experience, read straight from content/notes (one Markdown file per note; files starting with _ are skipped). Quote freely; they are ours. Each note is published at /notes/<slug> with a download. Only add notes Faith Experience has the right to publish: a guest preacher's notes need their permission.",
+      "format": "prose",
+      "path": "../content/notes",
+      "targetTokens": 400
+    },
+    {
       "slug": "keller-reason-for-god",
       "title": "The Reason for God",
       "author": "Timothy Keller",

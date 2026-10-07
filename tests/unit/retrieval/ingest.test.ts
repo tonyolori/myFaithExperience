@@ -56,6 +56,20 @@ describe("sourceFiles", () => {
     expect(files).toEqual(["01-conversations.txt", "02-letters.md"]);
   });
 
+  it("skips files whose names start with an underscore", () => {
+    const root = tempCorpus({
+      "brother-lawrence-practice/_template.md": "# Template",
+      "brother-lawrence-practice/letters.md": "# Letters\n\nText.",
+    });
+    expect(sourceFiles(source(), root).map((f) => path.basename(f))).toEqual(["letters.md"]);
+  });
+
+  it("lets our own folder be empty, but not a book's", () => {
+    const root = tempCorpus({ "notes/_template.md": "# Template" });
+    expect(sourceFiles(source({ slug: "myfaithexperience-notes", licence: "own", path: "notes" }), root)).toEqual([]);
+    expect(() => sourceFiles(source({ path: "notes" }), root)).toThrow(IngestError);
+  });
+
   it("says where it looked when the text is not there", () => {
     const root = tempCorpus({ "somewhere-else/a.txt": "x" });
     expect(() => sourceFiles(source(), root)).toThrow(IngestError);
@@ -71,6 +85,17 @@ describe("readSourceText", () => {
     const text = readSourceText([path.join(root, "sources/myfaithexperience-prayers/anxious.mdx")]);
     expect(text).toBe("# A prayer for anxious nights\n\nLord, the house is quiet but my mind is not.");
     expect(text).not.toContain("topics");
+  });
+
+  it("keeps a note's title as the chapter by turning its own headings into sections", () => {
+    const root = tempCorpus({
+      "notes/rest.md": "---\ntitle: Rest for the weary\n---\n\n# Opening\n\nCome.\n\n## Key truths\n\n1. Rest is a gift.\n\n### Detail\n\nMore.",
+    });
+    const text = readSourceText([path.join(root, "sources/notes/rest.md")]);
+    expect(text).toBe("# Rest for the weary\n\n### Opening\n\nCome.\n\n### Key truths\n\n1. Rest is a gift.\n\n### Detail\n\nMore.");
+    const drafts = buildDrafts(source({ slug: "myfaithexperience-notes", licence: "own", path: "notes" }), text).drafts;
+    expect(drafts.every((d) => d.chapter === "Rest for the weary")).toBe(true);
+    expect(drafts[0].ref).toBe("Rest for the weary, Opening");
   });
 
   it("reads an EPUB in spine order", () => {
