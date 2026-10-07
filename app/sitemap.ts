@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
 import { getPrayers } from "@/lib/content/prayers";
 import { getQuestions } from "@/lib/content/questions";
-import { getNotes } from "@/lib/content/notes";
+import { getNotes, noteChapters } from "@/lib/content/notes";
 import { TOPICS } from "@/lib/content/topics";
 import { SITE_URL } from "@/lib/seo/jsonld";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const statics = ["", "/assessment", "/prayers", "/ask", "/notes", "/resources", "/feedback"].map(
+  const statics = ["", "/assessment", "/prayers", "/ask", "/learn", "/notes", "/resources", "/feedback"].map(
     (path) => ({
       url: `${SITE_URL}${path}`,
       changeFrequency: "weekly" as const,
@@ -30,10 +30,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     }));
-  const notes = getNotes().map((n) => ({
-    url: `${SITE_URL}/notes/${n.slug}`,
-    changeFrequency: "monthly" as const,
-    priority: 0.5,
-  }));
+  const notes = getNotes().flatMap((n) =>
+    (n.kind === "manual"
+      ? [`/learn/${n.slug}`, ...noteChapters(n).map((c) => `/learn/${n.slug}/${c.slug}`)]
+      : [`/notes/${n.slug}`]
+    ).map((path) => ({ url: `${SITE_URL}${path}`, changeFrequency: "monthly" as const, priority: 0.5 })),
+  );
   return [...statics, ...prayers, ...topics, ...questions, ...notes];
 }

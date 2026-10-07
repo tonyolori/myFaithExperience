@@ -448,8 +448,10 @@ frontmatter field. The same file does three jobs:
    note's body is what answers draw on, not its frontmatter, so put the key
    truths in the text. Its `##` headings become the place a citation points
    to: "Rest for the weary, Key truths".
-2. **It is published** at `/notes/<slug>` with a download. With
-   `file: name.pdf` in the frontmatter and the file in
+2. **It is published** at `/notes/<slug>` with a download (a manual, at
+   `/learn/<slug>`, read a chapter at a time; notes with
+   `collection: celebration-church` are grouped under the church on
+   `/learn`). With `file: name.pdf` in the frontmatter and the file in
    `content/notes/files/`, readers download that original (PDF, DOCX, DOC,
    PPTX, TXT or MD). Without it, they get the note as plain text.
 3. **Its `keywords` route questions to it.** A question that uses one, such

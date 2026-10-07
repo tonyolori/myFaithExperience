@@ -20,6 +20,7 @@ const INDEX: AskIndex = {
       slug: "finding-salaam-training-manual",
       title: "Finding Salaam training manual",
       label: "Training manual",
+      href: "/learn/finding-salaam-training-manual",
       summary: null,
       keywords: ["muslim*", "mecca"],
     },

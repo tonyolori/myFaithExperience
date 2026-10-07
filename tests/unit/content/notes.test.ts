@@ -7,8 +7,11 @@ import { NoteError, clearNotesCache, getNotes, noteAsText, noteByline } from "@/
 
 const temporary: string[] = [];
 function notesDir(files: Record<string, string>): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "myfaithexperience-notes-"));
-  temporary.push(dir);
+  // Notes in <root>/notes, so a test's collections can sit beside them.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "myfaithexperience-notes-"));
+  temporary.push(root);
+  const dir = path.join(root, "notes");
+  fs.mkdirSync(dir);
   for (const [name, body] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
     fs.writeFileSync(path.join(dir, name), body);
@@ -40,6 +43,18 @@ describe("getNotes", () => {
     expect(getNotes(dir)[0]).toMatchObject({ kind: "manual", keywords: ["islam*", "five pillars"] });
     clearNotesCache();
     expect(() => getNotes(notesDir({ "a.md": note("title: A\nkeywords:\n  - Qur'an") }))).toThrow(/lower-case/);
+  });
+
+  it("joins a collection that exists, and refuses one that doesn't", () => {
+    const dir = notesDir({
+      "salaam.md": note("title: Salaam\nkind: manual\ncollection: celebration-church\nministry: Finding Salaam"),
+      "../collections/celebration-church.md": note("title: Celebration Church International"),
+    });
+    expect(getNotes(dir)[0]).toMatchObject({ collection: "celebration-church", ministry: "Finding Salaam" });
+    clearNotesCache();
+    expect(() => getNotes(notesDir({ "a.md": note("title: A\ncollection: nowhere") }))).toThrow(
+      /no content\/collections\/nowhere\.md/,
+    );
   });
 
   it("offers an attached original for download", () => {

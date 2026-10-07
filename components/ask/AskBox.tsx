@@ -147,7 +147,7 @@ export default function AskBox({ index }: { index: AskIndex }) {
                       {item.summary && <p className="mt-1 text-[15px] leading-relaxed text-warmgray">{item.summary}</p>}
                       <div className="mt-3 flex flex-wrap gap-2">
                         <Link
-                          href={`/notes/${item.slug}`}
+                          href={item.href}
                           className="flex items-center gap-1.5 rounded-xl hairline border-parchment bg-white px-3 py-1.5 text-[14px] text-sage-ink hover:text-walnut"
                         >
                           <IconNotes size={15} aria-hidden />

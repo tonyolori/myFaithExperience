@@ -28,6 +28,7 @@ const INDEX: AskIndex = {
       slug: "finding-salaam-training-manual",
       title: "Finding Salaam training manual",
       label: "Training manual",
+      href: "/learn/finding-salaam-training-manual",
       summary: "Understanding Islam and sharing the gospel with Muslims.",
       keywords: MANUAL_KEYWORDS,
     },

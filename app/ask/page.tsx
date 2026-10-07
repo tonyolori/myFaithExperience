@@ -6,7 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import JsonLd from "@/components/JsonLd";
 import AskBox from "@/components/ask/AskBox";
 import { getQuestions } from "@/lib/content/questions";
-import { getNotes, noteKindLabel } from "@/lib/content/notes";
+import { getNotes, noteHref, noteKindLabel } from "@/lib/content/notes";
 import type { AskIndex } from "@/lib/content/match";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { ACCENTS, accentAt } from "@/lib/ui/accents";
@@ -46,6 +46,7 @@ export default function AskPage() {
       slug: n.slug,
       title: n.title,
       label: noteKindLabel(n.kind),
+      href: noteHref(n),
       summary: n.summary,
       keywords: n.keywords,
     })),
@@ -138,11 +139,11 @@ export default function AskPage() {
                 answers draw on.
               </p>
               <Link
-                href="/notes"
+                href="/learn"
                 className="mt-5 inline-flex items-center gap-2 rounded-xl hairline border-parchment bg-white px-5 py-[11px] text-[15px] text-sage-ink hover:text-walnut"
               >
                 <IconNotes size={17} aria-hidden />
-                Notes and manuals
+                Learn
               </Link>
             </div>
           </div>

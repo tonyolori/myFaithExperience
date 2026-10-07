@@ -16,7 +16,8 @@ export const metadata: Metadata = {
 };
 
 export default function NotesPage() {
-  const notes = getNotes();
+  const notes = getNotes().filter((note) => note.kind === "sermon");
+  const hasManuals = getNotes().some((note) => note.kind === "manual");
   return (
     <>
       <JsonLd
@@ -35,6 +36,15 @@ export default function NotesPage() {
           The teaching and key truths our answers draw on. Read them here or
           download them to keep.
         </p>
+        {hasManuals && (
+          <p className="mt-4 text-[15px] text-warmgray">
+            Looking for the training manuals?{" "}
+            <Link href="/learn" className="text-amber-ink">
+              They&rsquo;re in Learn
+            </Link>
+            .
+          </p>
+        )}
       </section>
 
       <section className="px-page pb-[clamp(56px,8vw,96px)]">

@@ -18,6 +18,9 @@ export default function SiteFooter() {
         <Link href="/ask" className="text-warmgray hover:text-walnut">
           Ask
         </Link>
+        <Link href="/learn" className="text-warmgray hover:text-walnut">
+          Learn
+        </Link>
         <Link href="/resources" className="text-warmgray hover:text-walnut">
           Resources
         </Link>

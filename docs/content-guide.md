@@ -18,6 +18,7 @@ from the `app/` folder.
 | See questions people sent | `npm run authoring -- inbox` |
 | Answer a sent question | `npm run authoring -- draft --request <id>` |
 | Set a sent question aside | `npm run authoring -- dismiss <id>` |
+| See the church's materials | <http://localhost:3000/learn> with `npm run dev` |
 | Put notes into the production library | [Ingesting into production](#7-ingesting-into-the-production-database) |
 
 ## 1. Before you start, each session
@@ -111,7 +112,9 @@ The same steps, with `--kind manual`:
 npm run notes:import -- ~/Downloads/manual.pdf --kind manual --title "Finding Salaam training manual"
 ```
 
-A manual is labelled "Training manual" on the site instead of "Sermon notes".
+A manual is read chapter by chapter on `/learn` rather than as one page on
+`/notes`; add `collection: celebration-church` to list it under the church
+(see [Your church's materials](#your-churchs-materials-on-learn)).
 Long manuals usually have tables, so expect to tidy those by hand. Give a
 manual a generous keyword list, because it is competing with the whole
 library. The Finding Salaam manual's list is a good model: Islam, Muslims,
@@ -121,6 +124,38 @@ phrases like "five times a day".
 **Only publish what you have the right to publish.** Every note and manual is
 offered as a public download. Check with the author or ministry first. A
 guest preacher's notes need their permission.
+
+## Your church's materials on /learn
+
+`/learn` (**Learn** in the menu) is where people find Celebration Church
+International's materials. It lists each training manual with what it covers,
+how long it takes to read, **Start learning** and **Download**. Each manual
+has a contents page (`/learn/<slug>`), listing every chapter and section, and
+the questions it answers. Each chapter is its own page, with its sections at
+the top and previous/next links at the bottom.
+
+A note or manual appears there when its frontmatter names the collection:
+
+```yaml
+kind: manual
+collection: celebration-church    # the file content/collections/celebration-church.md
+ministry: Finding Salaam          # optional: the ministry within the church
+```
+
+- **Manuals** are split into parts at their own "Chapter 1: …" headings, with
+  everything before the first one as the introduction. A manual without
+  "Chapter" headings is split at every `##` heading. To change where chapters
+  fall, change the headings in the note.
+- **Sermon notes** with `collection: celebration-church` are listed under the
+  church on `/learn` too, and still have their own page on `/notes`.
+- **The church's description** on `/learn` comes from
+  `content/collections/celebration-church.md`: its `summary`, a `website` link
+  if you add one, and anything you write below its `---`.
+- **Another church or ministry** gets its own file in `content/collections/`,
+  and its own section on `/learn`.
+
+Citations in answers link straight to the right chapter and section, such as
+`/learn/finding-salaam-training-manual/chapter-4-the-difference#4-3-difference-…`.
 
 ## 4. Writing answers
 

@@ -7,6 +7,7 @@ import SiteFooter from "@/components/SiteFooter";
 import JsonLd from "@/components/JsonLd";
 import ActivityPing from "@/components/ActivityPing";
 import Markdown from "@/components/content/Markdown";
+import { getCollection } from "@/lib/content/collections";
 import { getNote, getNotes, noteByline, noteKindLabel } from "@/lib/content/notes";
 import { questionsCitingNote } from "@/lib/content/questions";
 import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo/jsonld";
@@ -18,7 +19,10 @@ interface Props {
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getNotes().map((note) => ({ slug: note.slug }));
+  // Manuals are read a chapter at a time on /learn.
+  return getNotes()
+    .filter((note) => note.kind === "sermon")
+    .map((note) => ({ slug: note.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -37,7 +41,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function NotePage({ params }: Props) {
   const { slug } = await params;
   const note = getNote(slug);
-  if (!note) notFound();
+  if (!note || note.kind !== "sermon") notFound();
+  const collection = note.collection ? getCollection(note.collection) : undefined;
 
   const byline = noteByline(note);
   const citedBy = questionsCitingNote(note.slug);
@@ -77,6 +82,11 @@ export default async function NotePage({ params }: Props) {
             <p className="text-[15px] text-sage-ink">
               {[noteKindLabel(note.kind), byline].filter(Boolean).join(" · ")}
             </p>
+            {collection && (
+              <Link href="/learn" className="mt-1 inline-block text-[14px] text-warmgray hover:text-walnut">
+                From {collection.title}
+              </Link>
+            )}
             <h1 className="mt-2 font-serif text-[clamp(28px,4vw,42px)] leading-[1.2] font-normal text-walnut">
               {note.title}
             </h1>
@@ -106,7 +116,7 @@ export default async function NotePage({ params }: Props) {
           {citedBy.length > 0 && (
             <section aria-labelledby="cited-heading" className="mt-10">
               <h2 id="cited-heading" className="font-serif text-[clamp(22px,2.8vw,28px)] font-normal text-walnut">
-                Questions {note.kind === "manual" ? "this manual answers" : "these notes answer"}
+                Questions these notes answer
               </h2>
               <ul className="mt-5 flex flex-col gap-3">
                 {citedBy.map((q) => (

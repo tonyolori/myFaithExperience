@@ -3,8 +3,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
 import { loadManifest } from "@/lib/retrieval/manifest";
-import { headingId } from "./markdown";
-import { NOTES_SOURCE_SLUG, type Note, type NoteKind, getNotes } from "./notes";
+import { NOTES_SOURCE_SLUG, type Note, type NoteKind, getNotes, noteHref } from "./notes";
 
 /**
  * Answered questions: content/questions/<slug>.mdx, written by
@@ -50,8 +49,8 @@ export interface CitedNote {
   slug: string;
   title: string;
   kind: NoteKind;
-  /** Anchor of the heading the passage sits under, when there is one. */
-  anchor: string | null;
+  /** Where to read the passage: the note, or the manual's chapter, at its heading. */
+  href: string;
 }
 
 export interface QuestionCitation {
@@ -222,7 +221,7 @@ export function parseQuestion(
             "If the note was renamed or removed, re-check this answer against the notes as they are now.",
         );
       }
-      note = { slug: found.slug, title: found.title, kind: found.kind, anchor: c.section ? headingId(c.section) : null };
+      note = { slug: found.slug, title: found.title, kind: found.kind, href: noteHref(found, c.section ?? null) };
     }
     return {
       key,
@@ -275,6 +274,14 @@ export function getQuestions(options: LoadOptions = {}): Question[] {
 
 export function getQuestion(slug: string, options: LoadOptions = {}): Question | undefined {
   return getQuestions(options).find((q) => q.slug === slug);
+}
+
+/** Answers that cite one chapter of a manual, for the chapter's page. */
+export function questionsCitingChapter(noteSlug: string, chapterSlug: string, options: LoadOptions = {}): Question[] {
+  const prefix = `/learn/${noteSlug}/${chapterSlug}`;
+  return getQuestions(options).filter((q) =>
+    q.citations.some((c) => c.note?.href === prefix || c.note?.href.startsWith(`${prefix}#`)),
+  );
 }
 
 /** Answers that cite a given sermon note, for the note's own page. */

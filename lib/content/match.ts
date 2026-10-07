@@ -28,6 +28,8 @@ export interface IndexedNote {
   title: string;
   /** "Sermon notes" or "Training manual". */
   label: string;
+  /** Where it is read: /notes/<slug>, or /learn/<slug> for a manual. */
+  href: string;
   summary: string | null;
   keywords: string[];
 }

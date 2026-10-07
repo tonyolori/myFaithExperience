@@ -40,7 +40,7 @@ export default function SourceList({ citations }: { citations: QuestionCitation[
 
 function NoteSource({ citation }: { citation: QuestionCitation }) {
   const note = citation.note!;
-  const href = `/notes/${note.slug}${note.anchor ? `#${note.anchor}` : ""}`;
+  const href = note.href;
   return (
     <>
       <p className="flex items-center gap-1.5 text-[13px] text-sage-ink">
@@ -57,7 +57,7 @@ function NoteSource({ citation }: { citation: QuestionCitation }) {
           className="flex items-center gap-1.5 rounded-xl hairline border-parchment bg-sage px-3 py-1.5 text-[14px] text-sage-ink hover:bg-sage-sel"
         >
           <IconNotes size={15} aria-hidden />
-          Read the notes
+          {note.kind === "manual" ? "Read this part" : "Read the notes"}
         </Link>
         <a
           href={`/notes/${note.slug}/download`}

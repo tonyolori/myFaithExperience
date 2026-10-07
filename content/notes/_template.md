@@ -5,6 +5,9 @@
 #
 # title     required, and unique: citations find the note by its title.
 # kind      sermon (the default) or manual, for a long teaching document.
+# collection  optional: a file name in content/collections/ without .md,
+#           e.g. celebration-church, to list it on /learn with its church.
+# ministry  optional: the ministry within it, e.g. Finding Salaam.
 # keywords  words that should bring a question to this note, lower case;
 #           a trailing * matches any ending: "muslim*" matches "Muslims".
 # preacher  optional; shown under the title.

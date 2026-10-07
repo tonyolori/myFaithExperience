@@ -3,6 +3,9 @@ import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
 import { KEYWORD, KEYWORD_MESSAGE } from "@/lib/retrieval/keywords";
+import { type Chapter, chaptersOf, locateSection } from "./chapters";
+import { getCollections } from "./collections";
+import { headingId } from "./markdown";
 
 /**
  * Sermon notes and key truths: content/notes/<slug>.md.
@@ -54,6 +57,10 @@ const FrontmatterSchema = z.object({
    * them draws on it, both when an answer is drafted and in the ask box.
    */
   keywords: z.array(z.string().trim().regex(KEYWORD, KEYWORD_MESSAGE)).default([]),
+  /** The slug of a file in content/collections/: where this comes from, for /learn. */
+  collection: z.string().trim().min(1).nullish(),
+  /** The ministry within the collection that wrote it, such as "Finding Salaam". */
+  ministry: z.string().trim().min(1).nullish(),
   preacher: z.string().trim().min(1).nullish(),
   date: isoDate.nullish(),
   scripture: z.array(z.string().trim().min(1)).default([]),
@@ -74,6 +81,8 @@ export interface Note {
   title: string;
   kind: NoteKind;
   keywords: string[];
+  collection: string | null;
+  ministry: string | null;
   preacher: string | null;
   date: string | null;
   scripture: string[];
@@ -127,6 +136,8 @@ function readNote(dir: string, file: string): Note {
     title: meta.title,
     kind: meta.kind,
     keywords: meta.keywords,
+    collection: meta.collection ?? null,
+    ministry: meta.ministry ?? null,
     preacher: meta.preacher ?? null,
     date: meta.date ?? null,
     scripture: meta.scripture,
@@ -149,6 +160,16 @@ export function getNotes(dir = DEFAULT_DIR): Note[] {
         .sort()
     : [];
   const notes = files.map((file) => readNote(dir, file));
+
+  // Collections live beside the notes, in content/collections.
+  const collections = new Set(getCollections(path.join(dir, "..", "collections")).map((c) => c.slug));
+  for (const note of notes) {
+    if (note.collection && !collections.has(note.collection)) {
+      throw new NoteError(
+        `content/notes/${note.slug}.md is in collection "${note.collection}", but there is no content/collections/${note.collection}.md`,
+      );
+    }
+  }
 
   const byTitle = new Map<string, string>();
   for (const note of notes) {
@@ -173,6 +194,33 @@ export function getNote(slug: string, dir = DEFAULT_DIR): Note | undefined {
 /** The note a corpus chunk came from: ingest stores the note's title as the chunk's chapter. */
 export function noteByTitle(title: string, dir = DEFAULT_DIR): Note | undefined {
   return getNotes(dir).find((note) => note.title === title);
+}
+
+const chapterCache = new Map<string, Chapter[]>();
+
+/** A manual's chapters (see chapters.ts). A sermon note is one page and has none. */
+export function noteChapters(note: Pick<Note, "kind" | "body">): Chapter[] {
+  if (note.kind !== "manual") return [];
+  let chapters = chapterCache.get(note.body);
+  if (!chapters) {
+    chapters = chaptersOf(note.body);
+    chapterCache.set(note.body, chapters);
+  }
+  return chapters;
+}
+
+/**
+ * Where a note is read, and where in it a heading is. A manual is read a
+ * chapter at a time on /learn; a sermon note is one page on /notes.
+ */
+export function noteHref(note: Pick<Note, "slug" | "title" | "kind" | "body">, heading: string | null = null): string {
+  if (note.kind === "manual") {
+    const found = locateSection(noteChapters(note), heading);
+    if (!found) return `/learn/${note.slug}`;
+    return `/learn/${note.slug}/${found.chapter.slug}${found.anchor ? `#${found.anchor}` : ""}`;
+  }
+  const anchor = heading && heading !== note.title ? `#${headingId(heading)}` : "";
+  return `/notes/${note.slug}${anchor}`;
 }
 
 /** "Pastor Ade · 28 September 2026" */
