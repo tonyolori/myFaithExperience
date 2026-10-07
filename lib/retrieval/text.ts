@@ -57,6 +57,10 @@ const STOPWORDS = new Set(
     "since also still even yet though although much many must might shall").split(" "),
 );
 
+export function isStopword(word: string): boolean {
+  return STOPWORDS.has(word);
+}
+
 /**
  * The search terms taken from a piece of free text, for the full-text half of
  * the corpus search. Lower-cased, punctuation stripped, stopwords and numbers

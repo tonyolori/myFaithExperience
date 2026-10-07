@@ -4,8 +4,10 @@ import { IconArrowNarrowRight, IconMessageCircleQuestion, IconNotes } from "@tab
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import JsonLd from "@/components/JsonLd";
+import AskBox from "@/components/ask/AskBox";
 import { getQuestions } from "@/lib/content/questions";
-import { getNotes } from "@/lib/content/notes";
+import { getNotes, noteKindLabel } from "@/lib/content/notes";
+import type { AskIndex } from "@/lib/content/match";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { ACCENTS, accentAt } from "@/lib/ui/accents";
 
@@ -25,7 +27,29 @@ export const metadata: Metadata = {
 
 export default function AskPage() {
   const questions = getQuestions();
-  const hasNotes = getNotes().length > 0;
+  const notes = getNotes();
+  const hasNotes = notes.length > 0;
+  const keywordsOf = new Map(notes.map((n) => [n.slug, n.keywords]));
+  // What the ask box matches against, in the browser. An answer inherits the
+  // keywords of the notes it cites, so "Mecca" finds answers built on the
+  // Finding Salaam manual as well as the manual itself.
+  const index: AskIndex = {
+    questions: questions.map((q) => ({
+      slug: q.slug,
+      title: q.title,
+      question: q.question,
+      excerpt: q.excerpt,
+      topics: q.topics,
+      keywords: [...new Set(q.citations.flatMap((c) => (c.note ? (keywordsOf.get(c.note.slug) ?? []) : [])))],
+    })),
+    notes: notes.map((n) => ({
+      slug: n.slug,
+      title: n.title,
+      label: noteKindLabel(n.kind),
+      summary: n.summary,
+      keywords: n.keywords,
+    })),
+  };
 
   return (
     <>
@@ -42,9 +66,15 @@ export default function AskPage() {
           The questions you&rsquo;d hesitate to ask out loud.
         </h1>
         <p className="mx-auto mt-[22px] max-w-[32em] text-[clamp(17px,2vw,20px)] leading-relaxed text-warmgray">
-          Each answer is drawn from Scripture and our sermon notes, and shows
-          you exactly where every point comes from.
+          Each answer is drawn from Scripture and our teaching, and shows you
+          exactly where every point comes from.
         </p>
+      </section>
+
+      <section className="px-page pb-[clamp(40px,6vw,64px)]">
+        <div className="mx-auto max-w-[760px]">
+          <AskBox index={index} />
+        </div>
       </section>
 
       <section className="px-page pb-[clamp(56px,8vw,96px)]">
@@ -96,44 +126,28 @@ export default function AskPage() {
         </div>
       </section>
 
-      <section className="bg-linen px-page py-[clamp(56px,8vw,96px)]">
-        <div className="mx-auto grid max-w-[1080px] grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
-          <div className="rounded-xl hairline border-parchment bg-white p-[clamp(24px,3vw,36px)]">
-            <h2 className="font-serif text-[clamp(22px,2.6vw,26px)] font-normal text-walnut">
-              Don&rsquo;t see your question?
-            </h2>
-            <p className="mt-3 text-[16px] leading-relaxed text-warmgray">
-              Tell us what you&rsquo;re wondering about. Every answer here is
-              read and checked by a person before it&rsquo;s published, so new
-              ones take a little while.
-            </p>
-            <Link
-              href="/feedback"
-              className="mt-5 inline-flex rounded-xl bg-primary px-5 py-[11px] text-[15px] font-medium text-white hover:bg-primary-hover"
-            >
-              Suggest a question
-            </Link>
-          </div>
-          {hasNotes && (
+      {hasNotes && (
+        <section className="bg-linen px-page py-[clamp(56px,8vw,96px)]">
+          <div className="mx-auto max-w-[760px]">
             <div className="rounded-xl hairline border-parchment bg-sage p-[clamp(24px,3vw,36px)]">
               <h2 className="font-serif text-[clamp(22px,2.6vw,26px)] font-normal text-walnut">
-                The notes behind the answers
+                The teaching behind the answers
               </h2>
               <p className="mt-3 text-[16px] leading-relaxed text-sage-ink">
-                Read or download the sermon notes and key truths these answers
-                draw on.
+                Read or download the sermon notes and training manuals these
+                answers draw on.
               </p>
               <Link
                 href="/notes"
                 className="mt-5 inline-flex items-center gap-2 rounded-xl hairline border-parchment bg-white px-5 py-[11px] text-[15px] text-sage-ink hover:text-walnut"
               >
                 <IconNotes size={17} aria-hidden />
-                Sermon notes
+                Notes and manuals
               </Link>
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       <SiteFooter />
     </>

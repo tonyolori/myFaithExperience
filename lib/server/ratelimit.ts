@@ -5,6 +5,8 @@ import { Redis } from "@upstash/redis";
 export const PRAYERS_PER_HOUR = 5;
 /** Feedback notes per IP per hour: generous for people, a wall for scripts. */
 export const FEEDBACK_PER_HOUR = 10;
+/** Questions sent from /ask, per IP per hour. */
+export const QUESTIONS_PER_HOUR = 5;
 /** Hard cap across all users per UTC day; overridable via PRAYER_DAILY_CAP. */
 export const DEFAULT_DAILY_CAP = 500;
 
@@ -105,6 +107,26 @@ export function upstashFeedbackLimit(
   };
 }
 
+/** Upstash-backed limit on questions sent from /ask; null without credentials. */
+export function upstashQuestionLimit(
+  url = process.env.UPSTASH_REDIS_REST_URL,
+  token = process.env.UPSTASH_REDIS_REST_TOKEN,
+): FeedbackLimit | null {
+  if (!url || !token) return null;
+  const limiter = new Ratelimit({
+    redis: new Redis({ url, token }),
+    limiter: Ratelimit.slidingWindow(QUESTIONS_PER_HOUR, "1 h"),
+    prefix: "myfaithexperience:questions:ip",
+    analytics: false,
+  });
+  return {
+    async perIp(ip) {
+      const r = await limiter.limit(ip);
+      return { success: r.success, reset: r.reset };
+    },
+  };
+}
+
 const HOUR = 3_600_000;
 
 /** A sliding one-hour window kept in memory, keyed by caller. */
@@ -127,6 +149,12 @@ function memoryWindow(now: () => number) {
 export function memoryFeedbackLimit(now: () => number = Date.now): FeedbackLimit {
   const hit = memoryWindow(now);
   return { perIp: async (ip) => hit(ip, FEEDBACK_PER_HOUR) };
+}
+
+/** In-memory limit on questions for local development and tests. */
+export function memoryQuestionLimit(now: () => number = Date.now): FeedbackLimit {
+  const hit = memoryWindow(now);
+  return { perIp: async (ip) => hit(ip, QUESTIONS_PER_HOUR) };
 }
 
 /**

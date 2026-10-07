@@ -6,6 +6,10 @@
  *   npm run authoring -- ask   "Is it okay to doubt God?"    (writes nothing)
  *   npm run authoring -- review                              (what is unread)
  *
+ *   npm run authoring -- inbox [--all]                       (questions sent from /ask)
+ *   npm run authoring -- draft --request <id> ["reworded question"]
+ *   npm run authoring -- dismiss <id>
+ *
  * It retrieves, shows what it retrieved, drafts from that and nothing else,
  * and writes content/questions/<slug>.mdx with `reviewed: false`. The build
  * refuses to publish a file carrying that, so nothing reaches the site
@@ -45,16 +49,29 @@ async function main(): Promise<void> {
       return drafting({ write: false });
     case "review":
       return review();
+    case "inbox":
+      return inbox();
+    case "dismiss":
+      return dismiss();
     default:
       fail(
-        'Usage:\n  npm run authoring -- draft "<question>"\n  npm run authoring -- ask "<question>"\n  npm run authoring -- review',
+        'Usage:\n  npm run authoring -- draft "<question>"\n  npm run authoring -- ask "<question>"\n  npm run authoring -- review\n' +
+          '  npm run authoring -- inbox [--all]\n  npm run authoring -- draft --request <id> ["reworded question"]\n  npm run authoring -- dismiss <id>',
       );
   }
 }
 
 async function drafting({ write }: { write: boolean }): Promise<void> {
-  const question = args.positionals.slice(1).join(" ").trim();
+  const requestId = value(args, "request");
+  const request = requestId ? await findRequest(requestId) : null;
+  const question = args.positionals.slice(1).join(" ").trim() || request?.question || "";
   if (!question) fail('Give it a question: npm run authoring -- draft "Is it okay to doubt God?"');
+  if (request && !args.positionals.slice(1).length) {
+    say(
+      "\nDrafting from the sent question as its sender wrote it. Its wording is published with the answer:\n" +
+        'if it carries anything personal, re-run with your own wording: draft --request <id> "reworded question".',
+    );
+  }
 
   const manifest = loadManifest(root);
   const limit = number(args, "limit", 8);
@@ -143,8 +160,88 @@ async function drafting({ write }: { write: boolean }): Promise<void> {
   say(`\nWrote ${path.relative(root, file)} (reviewed: false).`);
   if (!result.valid) {
     say("It carries a warning banner and the build will refuse it until both are fixed.");
+    if (request) say(`The sent question stays open in the inbox until a valid draft is written.`);
     process.exit(1);
   }
+  if (request) {
+    await closeRequest(request.id, { status: "answered", answered_slug: slug });
+    say(`Marked the sent question ${request.id.slice(0, 8)} answered by ${slug}.`);
+  }
+}
+
+interface QuestionRequestRow {
+  id: string;
+  created_at: string;
+  question: string;
+  crisis: boolean;
+  status: "new" | "answered" | "dismissed";
+  answered_slug: string | null;
+}
+
+/**
+ * Questions sent from /ask. They are read here, with the service role, and
+ * nowhere else: the site can add to the table but not read it.
+ */
+async function inbox(): Promise<void> {
+  let query = serviceClient()
+    .from("question_requests")
+    .select("id, created_at, question, crisis, status, answered_slug")
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (!flag(args, "all")) query = query.eq("status", "new");
+  const { data, error } = await query;
+  if (error) fail(`Reading the inbox failed: ${error.message}`);
+  const rows = (data ?? []) as QuestionRequestRow[];
+  say("");
+  if (!rows.length) {
+    say(flag(args, "all") ? "No questions have been sent yet.\n" : "Nothing waiting. `--all` shows answered and dismissed ones too.\n");
+    return;
+  }
+  // Crisis-flagged questions first: the sender saw the support lines, but
+  // they are the ones to read today.
+  rows.sort((a, b) => Number(b.crisis) - Number(a.crisis));
+  for (const row of rows) {
+    const marks = [
+      row.created_at.slice(0, 10),
+      row.crisis ? "CRISIS LANGUAGE" : null,
+      row.status !== "new" ? `${row.status}${row.answered_slug ? ` → ${row.answered_slug}` : ""}` : null,
+    ].filter(Boolean);
+    say(`${row.id.slice(0, 8)}  ${marks.join("  ")}`);
+    say(wrap(`    ${row.question}`));
+    say("");
+  }
+  say(`${count(rows.length, "question")}. Answer one with  npm run authoring -- draft --request <id>`);
+  say("or set it aside with  npm run authoring -- dismiss <id>\n");
+}
+
+async function dismiss(): Promise<void> {
+  const id = args.positionals[1];
+  if (!id) fail("Which one? npm run authoring -- dismiss <id>   (ids are listed by `inbox`)");
+  const request = await findRequest(id);
+  await closeRequest(request.id, { status: "dismissed", answered_slug: null });
+  say(`\nDismissed ${request.id.slice(0, 8)}.\n`);
+}
+
+/** A sent question by the first characters of its id, as `inbox` prints them. */
+async function findRequest(prefix: string): Promise<QuestionRequestRow> {
+  const { data, error } = await serviceClient()
+    .from("question_requests")
+    .select("id, created_at, question, crisis, status, answered_slug")
+    .order("created_at", { ascending: false })
+    .limit(2000);
+  if (error) fail(`Reading the inbox failed: ${error.message}`);
+  const matches = ((data ?? []) as QuestionRequestRow[]).filter((row) => row.id.startsWith(prefix.toLowerCase()));
+  if (!matches.length) fail(`No sent question has an id starting ${prefix}. \`npm run authoring -- inbox --all\` lists them.`);
+  if (matches.length > 1) fail(`More than one sent question starts ${prefix}. Give more of the id.`);
+  return matches[0];
+}
+
+async function closeRequest(id: string, change: { status: "answered" | "dismissed"; answered_slug: string | null }) {
+  const { error } = await serviceClient()
+    .from("question_requests")
+    .update({ ...change, closed_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) fail(`Updating the sent question failed: ${error.message}`);
 }
 
 /**
