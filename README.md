@@ -391,6 +391,10 @@ carried in `package.json`.
 
 ## Questions and sermon notes
 
+The step-by-step guide (adding notes and manuals, writing answers, the
+inbox, publishing, and ingesting into production) is
+[docs/content-guide.md](docs/content-guide.md).
+
 `/ask` lists answered questions and `/ask/<slug>` shows one. Every numbered
 marker in an answer jumps to **Where this comes from**, which lists each cited
 passage: scripture with its verses, a sermon note with **Read the notes** and
