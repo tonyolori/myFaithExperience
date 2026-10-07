@@ -74,7 +74,7 @@ export default function Markdown({ source }: { source: string }) {
           case "list": {
             const Tag = block.ordered ? "ol" : "ul";
             return (
-              <Tag key={i} className={`flex flex-col gap-2 pl-6 ${block.ordered ? "list-decimal" : "list-disc"} marker:text-amber-ink`}>
+              <Tag key={i} start={block.ordered && block.start !== 1 ? block.start : undefined} className={`flex flex-col gap-2 pl-6 ${block.ordered ? "list-decimal" : "list-disc"} marker:text-amber-ink`}>
                 {block.items.map((item, j) => (
                   <li key={j} className="pl-1">
                     <Text text={item} />

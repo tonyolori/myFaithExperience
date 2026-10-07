@@ -11,7 +11,7 @@
 export type Block =
   | { kind: "heading"; level: 2 | 3 | 4; text: string; id: string }
   | { kind: "paragraph"; text: string }
-  | { kind: "list"; ordered: boolean; items: string[] }
+  | { kind: "list"; ordered: boolean; start: number; items: string[] }
   | { kind: "quote"; text: string }
   | { kind: "rule" };
 
@@ -43,7 +43,7 @@ export function parseMarkdown(markdown: string): Block[] {
   const usedIds = new Map<string, number>();
   let paragraph: string[] = [];
   let quote: string[] = [];
-  let list: { ordered: boolean; items: string[] } | null = null;
+  let list: { ordered: boolean; start: number; items: string[] } | null = null;
 
   const flush = () => {
     if (paragraph.length) blocks.push({ kind: "paragraph", text: paragraph.join(" ") });
@@ -81,7 +81,7 @@ export function parseMarkdown(markdown: string): Block[] {
       const ordered = /\d/.test(item[1]);
       if (!list || list.ordered !== ordered || paragraph.length || quote.length) {
         flush();
-        list = { ordered, items: [] };
+        list = { ordered, start: ordered ? Number.parseInt(item[1], 10) : 1, items: [] };
       }
       list.items.push(item[2].trim());
       continue;

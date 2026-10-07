@@ -27,11 +27,19 @@ describe("parseMarkdown", () => {
     expect(blocks).toEqual([
       { kind: "paragraph", text: "Opening line carries on here." },
       { kind: "heading", level: 2, text: "Key truths", id: "key-truths" },
-      { kind: "list", ordered: true, items: ["God is faithful.", "We can rest. Even on hard days."] },
-      { kind: "list", ordered: false, items: ["a bullet"] },
+      { kind: "list", ordered: true, start: 1, items: ["God is faithful.", "We can rest. Even on hard days."] },
+      { kind: "list", ordered: false, start: 1, items: ["a bullet"] },
       { kind: "quote", text: "Be still, and know." },
       { kind: "rule" },
       { kind: "heading", level: 4, text: "Small heading", id: "small-heading" },
+    ]);
+  });
+
+  it("keeps a list's starting number, for points with prose between them", () => {
+    expect(parseMarkdown("2. When?\n\nBecause.\n\n3. Where?")).toEqual([
+      { kind: "list", ordered: true, start: 2, items: ["When?"] },
+      { kind: "paragraph", text: "Because." },
+      { kind: "list", ordered: true, start: 3, items: ["Where?"] },
     ]);
   });
 
