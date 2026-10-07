@@ -181,6 +181,53 @@ describe("renderMdx", () => {
     expect(mdx).not.toContain(chunks[1].text);
   });
 
+  it("records each cited passage in frontmatter, with verses for scripture only", () => {
+    const scripture = retrieved({
+      sourceSlug: "web-bible",
+      sourceTitle: "World English Bible",
+      sourceAuthor: null,
+      chapter: "Psalm 73",
+      ref: "Psalm 73:1-3",
+      book: "Psalms",
+      chapterNum: 73,
+      verseStart: 1,
+      verseEnd: 3,
+      text: "Surely God is good to Israel,\nto those who are pure in heart.",
+    });
+    const prose = retrieved();
+    const cited = citationMap([scripture, prose]);
+    const { data } = matter(
+      renderMdx({
+        question: "q",
+        result: reviewDraft(parseDraft(REPLY), [scripture, prose], cited),
+        citations: cited,
+        provider: "deepseek",
+        model: "m",
+        draftedAt: new Date(),
+      }),
+    );
+    expect(data.citations).toEqual([
+      {
+        key: "S1",
+        source: "web-bible",
+        title: "World English Bible",
+        ref: "Psalm 73:1-3",
+        chapter: "Psalm 73",
+        licence: "public-domain",
+        text: "Surely God is good to Israel, to those who are pure in heart.",
+      },
+      {
+        key: "S2",
+        source: "brother-lawrence-practice",
+        title: "The Practice of the Presence of God",
+        author: "Brother Lawrence",
+        ref: "Letter 4",
+        chapter: "Letter 4",
+        licence: "public-domain",
+      },
+    ]);
+  });
+
   it("puts a problem on the page when the draft has one", () => {
     const broken = parseDraft(REPLY.replace("[S2]", "[S9]"));
     const out = renderMdx({

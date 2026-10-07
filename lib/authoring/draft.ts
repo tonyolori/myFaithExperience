@@ -1,5 +1,5 @@
 import { checkLicence, type LicenceViolation } from "@/lib/retrieval/licence";
-import type { RetrievedChunk, Source } from "@/lib/retrieval/types";
+import { type RetrievedChunk, type Source, isQuotable } from "@/lib/retrieval/types";
 import { countWords } from "@/lib/retrieval/text";
 import { chunkHeading, citationKey } from "./prompt";
 
@@ -184,12 +184,47 @@ function yamlList(name: string, items: string[]): string[] {
 }
 
 /**
+ * One cited passage, as the published page needs it: which source, where in
+ * it, and, for scripture only, the verses themselves, so a reader sees what
+ * an answer leans on without leaving the page. Prose passages are named, not
+ * copied: the page links to the sermon note or the public edition instead.
+ */
+export function citationFrontmatter(key: string, chunk: RetrievedChunk): string[] {
+  const lines = [
+    `  - key: ${key}`,
+    `    source: ${chunk.sourceSlug}`,
+    `    title: ${yamlString(chunk.sourceTitle)}`,
+  ];
+  if (chunk.sourceAuthor) lines.push(`    author: ${yamlString(chunk.sourceAuthor)}`);
+  if (chunk.ref) lines.push(`    ref: ${yamlString(chunk.ref)}`);
+  if (chunk.chapter) lines.push(`    chapter: ${yamlString(chunk.chapter)}`);
+  if (chunk.section) lines.push(`    section: ${yamlString(chunk.section)}`);
+  lines.push(`    licence: ${chunk.licence}`);
+  const isScripture = chunk.book !== null && chunk.verseStart !== null;
+  if (isScripture && isQuotable(chunk.licence)) {
+    lines.push(`    text: ${yamlString(chunk.text.replace(/\s+/g, " ").trim())}`);
+  }
+  return lines;
+}
+
+function yamlCitations(used: string[], citations: Map<string, RetrievedChunk>): string[] {
+  const resolved = used.flatMap((key) => {
+    const chunk = citations.get(key);
+    return chunk ? [citationFrontmatter(key, chunk)] : [];
+  });
+  return resolved.length ? ["citations:", ...resolved.flat()] : ["citations: []"];
+}
+
+/**
  * The MDX file. `reviewed: false` is the gate: `npm run build` refuses to
  * publish anything carrying it, so nothing reaches the site unread.
  *
  * The Sources block lists citations, not text. A draft is a working file, but
  * it is also one `reviewed: true` away from being published, and a block of
- * quoted passages in it would be published with it.
+ * quoted passages in it would be published with it. The one exception is
+ * scripture, whose verses go in the `citations` frontmatter on purpose: the
+ * published page shows them beside the answer, and the reviewer reads them
+ * there first.
  */
 export function renderMdx(options: RenderOptions): string {
   const { result, citations, question } = options;
@@ -200,6 +235,7 @@ export function renderMdx(options: RenderOptions): string {
     `question: ${yamlString(question)}`,
     ...yamlList("topics", draft.topics),
     ...yamlList("sources", result.sources),
+    ...yamlCitations(result.citations.used, citations),
     `provider: ${options.provider}`,
     `model: ${options.model}`,
     `draftedAt: ${options.draftedAt.toISOString()}`,

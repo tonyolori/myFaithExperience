@@ -313,13 +313,17 @@ you can see what it is working from, drafts with `tier: 'quality'`, checks the
 result and writes `content/questions/<slug>.mdx`.
 
 The written file carries frontmatter (`title`, `question`, `topics`,
-`sources`, `provider`, `model`, `draftedAt`, `reviewed: false`), a visible
+`sources`, `citations`, `provider`, `model`, `draftedAt`, `reviewed: false`), a visible
 "unreviewed draft" banner, the answer with its `[S1]` labels intact, a Sources
 block resolving each label, and a further-reading list. Labels are left in the
 prose on purpose: they are what makes the draft checkable. Turn them into
 whatever the published page wants during review.
 
-The Sources block lists citations, not passage text. A draft is one line away
+`citations` records each cited passage's source, position and licence, and,
+for scripture only, its verses; the `/ask/<slug>` page is built from it. A
+citation of a sermon note (`content/notes/`, source `myfaithexperience-notes`)
+links to that note and its download. The Sources block lists citations, not
+passage text. A draft is one line away
 from being published, and a block of quoted passages would be published with
 it. The passages themselves stay in the terminal.
 
@@ -468,9 +472,10 @@ can read it.
   downloads in the manifest; until it has been run and ingested against a
   database, every eval case is skipped and the prayer route finds no
   scripture, both of which are reported rather than hidden.
-- **Nothing renders `content/questions/` yet.** The authoring tool writes the
-  files and the build gate protects them; the public page for them is a
-  separate piece of work.
+- **Answers are authored, not live.** Questions are drafted locally,
+  reviewed and published at `/ask/<slug>`; a reader cannot yet type a
+  question and get an answer. A live path would need an embedding per
+  request (DeepSeek has none), and would publish text nobody has read.
 - **The situation map reads words, not meaning.** "I'm not afraid any more"
   still matches fear, and a situation nobody wrote triggers for gets the
   default passages. Both fail safe, because the model may cite nothing that

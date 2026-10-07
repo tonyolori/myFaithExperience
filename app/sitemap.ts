@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
 import { getPrayers } from "@/lib/content/prayers";
+import { getQuestions } from "@/lib/content/questions";
+import { getNotes } from "@/lib/content/notes";
 import { TOPICS } from "@/lib/content/topics";
 import { SITE_URL } from "@/lib/seo/jsonld";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const statics = ["", "/assessment", "/prayers", "/ask", "/resources", "/feedback"].map(
+  const statics = ["", "/assessment", "/prayers", "/ask", "/notes", "/resources", "/feedback"].map(
     (path) => ({
       url: `${SITE_URL}${path}`,
       changeFrequency: "weekly" as const,
@@ -21,5 +23,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));
-  return [...statics, ...prayers, ...topics];
+  const questions = getQuestions()
+    .filter((q) => q.reviewed)
+    .map((q) => ({
+      url: `${SITE_URL}/ask/${q.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    }));
+  const notes = getNotes().map((n) => ({
+    url: `${SITE_URL}/notes/${n.slug}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.5,
+  }));
+  return [...statics, ...prayers, ...topics, ...questions, ...notes];
 }

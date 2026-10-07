@@ -385,6 +385,40 @@ Embeddings are computed locally (`BAAI/bge-m3` by default) because DeepSeek
 has no embeddings endpoint. The runtime is installed on demand rather than
 carried in `package.json`.
 
+## Questions and sermon notes
+
+`/ask` lists answered questions and `/ask/<slug>` shows one. Every numbered
+marker in an answer jumps to **Where this comes from**, which lists each cited
+passage: scripture with its verses, a sermon note with **Read the notes** and
+**Download** links, and a public-domain book with a link to its free
+edition. The answers are the files `npm run authoring` writes to
+`content/questions/`. [`lib/content/questions.ts`](lib/content/questions.ts)
+reads them, and refuses to build a page with a `[S3]` that no citation
+resolves. Drafts (`reviewed: false`) show in `npm run dev` with a banner, so
+you can read them in place. The build gate keeps them off the real site.
+
+**Sermon notes and key truths** live in `content/notes/<slug>.md`, one file
+per note. Copy [`content/notes/_template.md`](content/notes/_template.md) to
+start one; it lists the frontmatter fields. The same file does two jobs:
+
+1. **It is in the library.** The manifest's `myfaithexperience-notes` source
+   (licence `own`) reads `content/notes/`, so
+   `npm run ingest -- --source myfaithexperience-notes` makes the notes
+   retrievable and citable. Re-run it after adding or editing a note. The
+   note's body is what answers draw on, not its frontmatter, so put the key
+   truths in the text. Its `##` headings become the place a citation points
+   to: "Rest for the weary, Key truths".
+2. **It is published** at `/notes/<slug>` with a download. With
+   `file: name.pdf` in the frontmatter and the file in
+   `content/notes/files/`, readers download that original (PDF, DOCX, DOC,
+   PPTX, TXT or MD). Without it, they get the note as plain text.
+
+A citation finds its note by title, so titles must be unique. Renaming a
+note means re-ingesting it and re-reading the answers that cite it; the
+build fails, naming the answer, until you do. Answers drafted before this
+change carry no structured citations. Their Sources block is shown as plain
+labels, and re-drafting them adds the verses and links.
+
 ## The assessment
 
 Content is data, not code: all 25 questions live in
@@ -427,7 +461,8 @@ The wording in [`content/results/copy.json`](content/results/copy.json)
 placeholder copy** except for the two lines that come straight from the
 mockups. The fallback prayer in `lib/prayer/generate.ts` (used only when the
 model fails for someone in distress) and the crisis-card wording are drafts
-too. `/ask` and `/resources` are designed placeholders awaiting content.
+too. `/resources` is a designed placeholder awaiting content. `/ask` has
+one answer so far, and `content/notes/` holds only the template.
 
 [`content/scripture/themes.json`](content/scripture/themes.json), which decides
 which passages a prayer may cite for each situation, is a first editorial
