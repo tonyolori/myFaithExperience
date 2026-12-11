@@ -59,3 +59,7 @@ next-env.d.ts
 
 # eval runs
 /evals/runs/
+
+# Third-party material kept locally only (not licensed for redistribution)
+content/notes/files/*.pdf
+content/notes/finding-salaam-training-manual.md
